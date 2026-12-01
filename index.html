@@ -499,8 +499,8 @@ body {
   min-height: 100vh;
   display: flex;
   align-items: center;
-  padding-top: clamp(4rem, 5.5vh, 4.8rem);
-  padding-bottom: clamp(0.8rem, 2vh, 1.4rem);
+  padding-top: clamp(3.8rem, 5vh, 4.4rem);
+  padding-bottom: clamp(0.5rem, 1.4vh, 1rem);
 }
 
 .hero__wrap { width: 100%; }
@@ -541,18 +541,18 @@ body {
 .hero__title {
   margin: 0 0 0.7rem;
   font-family: var(--font-display);
-  font-size: var(--t-mega);
+  font-size: clamp(1.9rem, 3.5vw, 3.2rem);
   font-weight: 500;
-  line-height: 0.95;
+  line-height: 1.0;
   letter-spacing: -0.015em;
   text-transform: uppercase;
-  max-width: 26ch;
+  max-width: 30ch;
 }
 
 .hero__sub {
-  margin: 0 0 clamp(0.9rem, 2vh, 1.3rem);
-  max-width: 78ch;
-  font-size: clamp(0.9rem, 1.15vw, 1.02rem);
+  margin: 0 0 clamp(0.7rem, 1.6vh, 1.1rem);
+  max-width: 82ch;
+  font-size: clamp(0.86rem, 1.05vw, 0.96rem);
   color: var(--text-2);
   line-height: 1.55;
 }
@@ -561,7 +561,7 @@ body {
   display: flex;
   flex-wrap: wrap;
   gap: 0.6rem;
-  margin-bottom: clamp(0.9rem, 2.2vh, 1.4rem);
+  margin-bottom: clamp(0.7rem, 1.8vh, 1.2rem);
 }
 
 /* ── Сцена: фид + журнал ───────────────────────────────────────────────── */
@@ -572,10 +572,11 @@ body {
   gap: 1px;
   background: var(--line);
   border: 1px solid var(--line);
-  /* Высота считается от окна: заголовок + лид + кнопки занимают примерно
-     половину, сцене остаётся остаток. Минимум 280px на маленьких экранах. */
-  height: clamp(280px, calc(100vh - 34rem), 420px);
-  min-height: 280px;
+  /* Высота от окна: заголовок + лид + кнопки занимают верх, сцене —
+     остаток. 360px минимум: ниже канвас теряет читаемость (карты и подписи
+     сжимаются общим масштабом). */
+  height: clamp(340px, calc(100vh - 27rem), 460px);
+  min-height: 340px;
 }
 
 .stage__feed {
@@ -2103,7 +2104,7 @@ const C = {};
 
 C.profile = {
   name: 'Кукар Ярослав',
-  role: 'геймдизайнер · тестировщик · аналитик',
+  role: 'геймдизайнер · аналитик',
   company: 'IPPLUM',
   companyFull: 'IPPLUM LLC · Минск, ул. Кульман 1/3',
   application: 'Заявка на позицию в игровом направлении',
@@ -2123,11 +2124,12 @@ C.profile = {
 
 C.hero = {
   kicker: 'Протокол испытаний · Кандидат',
-  title: 'Три роли, один производственный цикл',
+  title: 'Проектирую механику. Считаю, что она стоит.',
   subtitle:
-    'Спроектировал механику → написал тест → посчитал результат. ' +
-    'Ниже — стол live-казино и журнал захвата данных. Они читаются из одного ' +
-    'таймлайна: потяните за шкалу, и кадр и журнал совпадут на любом моменте.',
+    'Проектирую механику и сразу считаю её математику: стрипы, таблицу выплат, ' +
+    'RTP, волатильность. Ниже — стол live-казино и журнал захвата данных. Они ' +
+    'читаются из одного таймлайна: потяните за шкалу, и кадр с журналом совпадут ' +
+    'на любом моменте.',
   cta: 'Смотреть протокол',
   ctaSecondary: 'Сразу к итогу',
   note:
@@ -2148,11 +2150,12 @@ C.hero = {
 C.rules = {
   no: '01',
   noLabel: 'ПУНКТ',
-  title: 'Правила',
+  title: 'Кто и как',
   lead:
-    'Одна компетенция без двух других даёт мёртвый документ. Дизайнер без теста ' +
-    'не знает, где сломается. Тестировщик без модели не знает, что проверять. ' +
-    'Аналитик без дизайна считает то, чего нет.',
+    'Дизайн без расчёта — это вкус. Расчёт без дизайна — это таблица без игры. ' +
+    'Проектирую механику и сразу считаю, чем она обойдётся: таблицей выплат, ' +
+    'кривой прогрессии, бюджетом события. Работающая система живёт между этими ' +
+    'двумя полюсами.',
   cycle: [
     {
       n: '01',
@@ -2165,28 +2168,28 @@ C.rules = {
     },
     {
       n: '02',
-      role: 'Тест',
-      title: 'Написать проверку',
+      role: 'Математика',
+      title: 'Посчитать, чем это обойдётся',
       text:
-        'Тест-кейс на каждое правило, матрица трассируемости, баг-репорт с шагами ' +
-        'воспроизведения. Один честный FAIL лучше пяти «всё хорошо».',
-      proof: 'Матрица на 9 кейсов · приёмка',
+        'Стрипы, таблица выплат, RTP, волатильность. Модель считается аналитически ' +
+        'и проверяется симуляцией: если два расчёта расходятся — ошибка в одном из них.',
+      proof: 'RTP-модель · 2 000 000 спинов',
     },
     {
       n: '03',
-      role: 'Аналитика',
-      title: 'Посчитать результат',
+      role: 'Проверка',
+      title: 'Убедиться, что сходится',
       text:
-        'Мат-модель, сходимость на выборке, доверительный интервал. Если расчёт ' +
-        'разошёлся с фактом — правится расчёт, а не отчёт.',
-      proof: 'RTP-модель · 2 000 000 спинов',
+        'Тест-кейс на каждое правило, матрица трассируемости, один честный FAIL ' +
+        'вместо пяти «всё хорошо». Проверка — часть дизайна, а не отдельная служба.',
+      proof: 'Матрица на 9 кейсов · приёмка',
     },
   ],
   stats: [
     { value: '6', unit: 'мес', label: 'инженер-конструктор', note: 'МЭТЗ · конструкторская документация' },
     { value: '5×3', unit: '', label: 'слот с нуля', note: 'Neon Carnival · 9 линий · Wild/Scatter' },
     { value: '15+', unit: '', label: 'плейтест-сессий', note: '«Королевства Эридора» · 4 фракции' },
-    { value: '13', unit: '', label: 'тестов API', note: 'SQL-дашборд · 200 000 строк' },
+    { value: '2М', unit: '', label: 'спинов в модели', note: 'RTP · аналитика + симуляция' },
   ],
   about: {
     title: 'Коротко',
@@ -2196,9 +2199,10 @@ C.rules = {
       'на МЭТЗ: чертежи, конструкторская документация, комплекты с составом и версиями. ' +
       'Оттуда привычка к документу, по которому можно проверять, а не пересказывать.',
 
-      'Игровую механику проектирую вместе с реализацией: специальность даёт язык, ' +
-      'на котором формулировка превращается в код. Коммерческого опыта в iGaming ' +
-      'пока нет — это названо в акте о несоответствии, а не спрятано в конце.',
+      'Игровую механику проектирую вместе с математикой и реализацией: специальность ' +
+      'даёт язык, на котором формулировка превращается в код, а расчёт — в проверяемое ' +
+      'число. Коммерческого опыта в iGaming пока нет — это названо в акте о ' +
+      'несоответствии, а не спрятано в конце.',
     ],
   },
   skills: [
@@ -2212,21 +2216,21 @@ C.rules = {
       ],
     },
     {
-      title: 'Тестирование',
+      title: 'Математика и проверка',
       items: [
-        'Тест-кейсы, чек-листы приёмки, матрица трассируемости',
-        'Баг-репорт: шаги, ожидание, факт, окружение',
-        'JUnit 5: 9 сущностей, клиент-серверная ИС',
-        'Приёмка по SRS: сценарии, протокол, критерии',
+        'RTP, волатильность, hit frequency, доверительный интервал',
+        'Paytable и стрипы: расчёт от выплат, а не от «ощущения»',
+        'Аналитика и Монте-Карло: две проверки одной модели',
+        'Тест-кейсы, трассируемость, приёмка по SRS',
       ],
     },
     {
-      title: 'Аналитика и код',
+      title: 'Код и данные',
       items: [
-        'RTP, волатильность, hit frequency, доверительный интервал',
         'Python: расчётные модели, Монте-Карло, разбор данных',
         'SQL: выборки, индексы, оптимизация запросов',
         'C#, Java, TypeScript, HTML/CSS/JS',
+        'JUnit 5: 9 сущностей, клиент-серверная ИС',
       ],
     },
   ],
@@ -2336,7 +2340,8 @@ C.docs = {
   lead:
     'Слот Neon Carnival — собственная разработка: 5×3, девять линий, Wild, Scatter, ' +
     'бонусная функция с выбором павильона. К нему написан GDD на двенадцать ' +
-    'разделов — по нему можно заводить задачи без пересказа.',
+    'разделов, где экономика сессии и таблица символов стоят рядом с механикой — ' +
+    'по нему можно заводить задачи без пересказа.',
   gdd: {
     title: 'GDD · Neon Carnival',
     subtitle: '12 разделов · порядок чтения, а не порядок написания',
@@ -2395,9 +2400,9 @@ C.qa = {
   noLabel: 'ПУНКТ',
   title: 'Приёмка',
   lead:
-    'Девять тест-кейсов на слот и платформу. Восемь проходят, один — нет. ' +
-    'FAIL оставлен намеренно: приёмка, где всё зелёное с первого раза, ' +
-    'проверяет не продукт, а терпение тестировщика.',
+    'Модель, которая не проверена приёмкой, — это гипотеза. Девять тест-кейсов ' +
+    'на слот и платформу: восемь проходят, один — нет. FAIL оставлен намеренно: ' +
+    'приёмка, где всё зелёное с первого раза, проверяет не продукт, а терпение.',
   cases: {
     title: 'Тест-кейсы',
     head: ['ID', 'Проверка', 'Ожидание', 'Статус'],
@@ -2650,88 +2655,177 @@ window.C = C;
 /* ============================================================================
    timeline.js — единственный источник правды для фида и журнала.
    ---------------------------------------------------------------------------
-   События раунда описаны один раз, с таймкодом. Из них выводится:
-     · кадр стола на момент t (что видно на камере)
+   События раунда описаны один раз, с таймкодом и длительностью анимации.
+   Из них выводится:
+     · кадр стола на момент t (что видно на камере) — включая промежуточные
+       фазы: карта летит, карта переворачивается, фишка падает на стол
      · строки журнала, у которых t <= now
 
    Поэтому видео и данные не могут разойтись: у них общий источник. Это ровно
    то, что делает ILS — синхронизация захвата и разметки событий.
+
+   ВАЖНО: каждая фаза — чистая функция от t. Никакого накопленного состояния,
+   поэтому скраб-бар назад работает так же точно, как вперёд.
    ========================================================================== */
 
-/* Раунд баккара — самый показательный: карты, счёт, выплата. */
 const ROUND = (function build() {
   const events = [];
   let t = 0;
   const push = (ev) => { events.push(Object.assign({ t }, ev)); };
 
-  // Служебные события захвата
-  push({ kind: 'capture', tag: 'CAM', text: 'Камера 1 · поток открыт · 1080p25' });
-  t += 420;
-  push({ kind: 'capture', tag: 'SYNC', text: 'Синхронизация с устройством учёта · OK' });
+  /* ── Служебная часть: камера, синхронизация, открытие раунда ── */
+  push({ kind: 'capture', tag: 'CAM', text: 'Камера 1 · поток открыт · 1080p25', dur: 360 });
   t += 380;
-  push({ kind: 'round', tag: 'R-04', text: 'Раунд открыт · шуз 312/416' });
-  t += 300;
-
-  // Ставки
-  push({ kind: 'bet', tag: 'BET', text: 'Игрок · Дракон · 1,00', side: 'dragon', amount: 1 });
-  t += 260;
-  push({ kind: 'bet', tag: 'BET', text: 'Игрок · Тигр · 0,50', side: 'tiger', amount: 0.5 });
-  t += 300;
-  push({ kind: 'seal', tag: 'SQ', text: 'Ставки закрыты · сумма 1,50' });
+  push({ kind: 'capture', tag: 'SYNC', text: 'Синхронизация с устройством учёта · OK', dur: 280 });
   t += 340;
+  push({ kind: 'round', tag: 'R-04', text: 'Раунд открыт · шуз 312/416', round: 'open', dur: 380 });
+  t += 420;
 
-  // Раздача: Дракон получает одну, Тигр одну
+  /* ── Ставки: фишка летит на поле ── */
+  push({ kind: 'bet', tag: 'BET', text: 'Игрок · Дракон · 1,00', side: 'dragon', amount: 1.0, dur: 520 });
+  t += 620;
+  push({ kind: 'bet', tag: 'BET', text: 'Игрок · Тигр · 0,50', side: 'tiger', amount: 0.5, dur: 520 });
+  t += 640;
+
+  /* ── Ставки закрыты: печать на боксе ── */
+  push({ kind: 'seal', tag: 'SQ', text: 'Ставки закрыты · сумма 1,50', dur: 420 });
+  t += 560;
+
+  /* ── Раздача: две карты закрытыми, из шуза ── */
   push({
-    kind: 'deal', tag: 'DEAL', text: 'Раздача · Дракон: K♠ · Тигр: 9♦',
-    dragon: 'K♠', tiger: '9♦', reveal: { dragon: true, tiger: false },
-  });
-  t += 900;
-  push({
-    kind: 'deal', tag: 'DEAL', text: 'Вскрытие · Дракон K♠ · Тигр 9♦',
-    dragon: 'K♠', tiger: '9♦', reveal: { dragon: true, tiger: true },
+    kind: 'deal', tag: 'DEAL', text: 'Раздача · Дракон: карта закрыта',
+    who: 'dragon', card: 'K♠', faceDown: true, dur: 620,
   });
   t += 700;
-
-  // Выплата и закрытие
   push({
-    kind: 'pay', tag: 'PAY', text: 'Дракон побеждает · выплата 2,00 · RTP раунда 100%',
-    winner: 'dragon', payout: 2.0,
+    kind: 'deal', tag: 'DEAL', text: 'Раздача · Тигр: карта закрыта',
+    who: 'tiger', card: '9♦', faceDown: true, dur: 620,
   });
-  t += 560;
-  push({ kind: 'round', tag: 'R-04', text: 'Раунд закрыт · 4,2 с · записан в отчёт' });
-  t += 380;
-  push({ kind: 'capture', tag: 'LOG', text: 'Событие размечено · SHA записан' });
+  t += 760;
 
-  return { events, duration: t };
+  /* ── Вскрытие: обе карты переворачиваются ── */
+  push({
+    kind: 'reveal', tag: 'REV', text: 'Вскрытие · Дракон K♠ · Тигр 9♦',
+    dur: 760,
+  });
+  t += 900;
+
+  /* ── Выплата: счётчик доходит до суммы, фишки проигравшего уходят ── */
+  push({
+    kind: 'pay', tag: 'PAY', text: 'Дракон побеждает · выплата 2,00',
+    winner: 'dragon', payout: 2.0, dur: 820,
+  });
+  t += 1180;
+
+  /* ── Закрытие раунда и запись ── */
+  push({ kind: 'round', tag: 'R-04', text: 'Раунд закрыт · 5,4 с · записан в отчёт', round: 'close', dur: 460 });
+  t += 520;
+  push({ kind: 'capture', tag: 'LOG', text: 'Событие размечено · SHA записан', dur: 300 });
+
+  return { events, duration: t + 1000 };
 })();
 
 const DURATION = ROUND.duration;
 
+/* Плавное затухание: не линейно — фишка должна «прилипать», а не ползти. */
+function easeOut(p) {
+  return 1 - Math.pow(1 - Math.min(1, Math.max(0, p)), 3);
+}
+
+/* Прогресс события в 0..1. */
+function eventProgress(event, t) {
+  if (!event) return 0;
+  const dur = event.dur || 1;
+  return Math.min(1, Math.max(0, (t - event.t) / dur));
+}
+
+/* Последнее событие указанного типа, случившееся к моменту t. */
+function lastEvent(done, kind, filter) {
+  for (let i = done.length - 1; i >= 0; i--) {
+    const e = done[i];
+    if (e.kind === kind && (!filter || filter(e))) return e;
+  }
+  return null;
+}
+
 /* Состояние стола на момент t: всё, что нужно нарисовать. */
 function stateAt(t) {
   const done = ROUND.events.filter(e => e.t <= t);
-  const last = (kind) => {
-    for (let i = done.length - 1; i >= 0; i--) if (done[i].kind === kind) return done[i];
-    return null;
+
+  const roundOpen = lastEvent(done, 'round', e => e.round === 'open');
+  const roundClose = lastEvent(done, 'round', e => e.round === 'close');
+  const seal = lastEvent(done, 'seal');
+  const pay = lastEvent(done, 'pay');
+  const reveal = lastEvent(done, 'reveal');
+
+  /* ── Ставки: сумма растёт по мере прилёта фишек ── */
+  const bets = { dragon: 0, tiger: 0, tie: 0 };
+  const chips = { dragon: 0, tiger: 0, tie: 0 };
+  let lastBet = null;
+  for (const e of done) {
+    if (e.kind !== 'bet') continue;
+    const p = easeOut(eventProgress(e, t));
+    bets[e.side] += e.amount * p;
+    // число фишек: 1 фишка = 0.25, крупная = 1.0
+    chips[e.side] += Math.round(e.amount / 0.25) * p;
+    lastBet = e;
+  }
+
+  /* ── Карты: прилёт из шуза, затем переворот ── */
+  const dealDragon = lastEvent(done, 'deal', e => e.who === 'dragon');
+  const dealTiger = lastEvent(done, 'deal', e => e.who === 'tiger');
+
+  const arriveD = dealDragon ? easeOut(eventProgress(dealDragon, t)) : 0;
+  const arriveT = dealTiger ? easeOut(eventProgress(dealTiger, t)) : 0;
+
+  // Переворот: прогресс события вскрытия, общий для обеих карт
+  const flipRaw = reveal ? eventProgress(reveal, t) : 0;
+  // Первая половина — карта «схлопывается» в ребро, вторая — раскрывается лицом
+  const flip = flipRaw;
+
+  const cards = {
+    dragon: dealDragon ? dealDragon.card : null,
+    tiger: dealTiger ? dealTiger.card : null,
   };
 
-  const shoe = 312 + Math.min(done.filter(e => e.kind === 'deal').length, 2);
+  /* ── Выплата: счётчик анимируется ── */
+  const payProg = pay ? easeOut(eventProgress(pay, t)) : 0;
+  const payoutShown = pay ? pay.payout * payProg : 0;
+
+  /* ── Шуз: убывает по одной карте за раздачу ── */
+  const dealt = (dealDragon ? 1 : 0) + (dealTiger ? 1 : 0);
+  const shoe = 312 + dealt;
+
+  /* ── Фазы для подсветки и подсказок ── */
+  const phase = roundClose ? 'closed'
+    : pay ? 'payout'
+    : reveal ? 'reveal'
+    : seal ? 'dealing'
+    : (dealDragon || dealTiger) ? 'dealing'
+    : lastBet ? 'betting'
+    : roundOpen ? 'betting'
+    : 'idle';
 
   return {
     t,
-    // Ставки на столе
-    bets: { dragon: 0, tiger: 0, tie: 0 },
-    betsClosed: !!done.find(e => e.kind === 'seal'),
-    // Карты
-    cards: { dragon: null, tiger: null },
-    revealed: { dragon: false, tiger: false },
-    // Результат
-    winner: null,
-    payout: 0,
-    roundOpen: !!done.find(e => e.kind === 'round' && /открыт/.test(e.text)),
-    roundClosed: !!done.find(e => e.kind === 'round' && /закрыт/.test(e.text)),
+    phase,
+    bets,
+    chips,
+    betsClosed: !!seal,
+    cards,
+    // анимационные прогрессы
+    anim: {
+      arrive: { dragon: arriveD, tiger: arriveT },
+      flip,
+      pay: payProg,
+      seal: seal ? easeOut(eventProgress(seal, t)) : 0,
+    },
+    winner: pay ? pay.winner : null,
+    payout: payoutShown,
+    payoutTarget: pay ? pay.payout : 0,
+    roundOpen: !!roundOpen,
+    roundClosed: !!roundClose,
     shoe,
-    // Журнал: строки, которые уже случились
     rows: done.map(e => ({ t: e.t, tag: e.tag, text: e.text, kind: e.kind })),
   };
 }
@@ -2858,56 +2952,89 @@ const Feed = (function () {
 
   /* Карта: белая карта с рангом и мастью. Масти рисуются формами — у шрифтов
      нет глифов ♠♦, а рисовать их кодом честнее, чем вшивать картинки. */
-  function card(x, y, w, h, rank, suit, faceUp) {
-    const r = 3;
+  /* Карта с анимацией:
+     fly — 0..1 прилёт из шуза (масштаб + смещение + прозрачность)
+     flip — 0..1 переворот вокруг вертикальной оси. 0..0.5 рубашка, 0.5..1 лицо.
+     Сжатие по X рисуем масштабом — это и есть «ребро» карты. */
+  function card(x, y, w, h, rank, suit, faceUp, fly, flip) {
+    const f = fly == null ? 1 : fly;
+    if (f <= 0.001) return;
+
+    const fl = flip == null ? (faceUp ? 1 : 0) : flip;
+    const squeeze = Math.abs(Math.cos(fl * Math.PI));
+    const showFace = fl >= 0.5;
+
+    const scale = 0.55 + 0.45 * f;
+    const dx = (1 - f) * (w * 1.35);
+    const dy = (1 - f) * (h * 0.85);
+    const alpha = 0.15 + 0.85 * f;
+
+    const cw2 = w * scale;
+    const ch2 = h * scale;
+    const cx2 = x + (w - cw2) / 2 + dx;
+    const cy2 = y + (h - ch2) / 2 + dy;
+
+    const edgeW = Math.max(0.8, cw2 * squeeze);
+    const ex = cx2 + (cw2 - edgeW) / 2;
+
     ctx.save();
-    // тело
+    ctx.globalAlpha = alpha;
+
+    ctx.fillStyle = T.ink;
+    ctx.fillRect(ex + 2, cy2 + 2, edgeW, ch2);
+
+    const r = 3;
     ctx.beginPath();
-    roundRect(x, y, w, h, r);
-    if (faceUp) {
+    roundRect(ex, cy2, edgeW, ch2, Math.min(r, edgeW / 3));
+
+    if (!showFace) {
+      // Рубашка должна читаться на столе: заливка светлее грунта,
+      // рамка заметная. Иначе карта «исчезает» — проверено на скриншоте.
+      ctx.fillStyle = T.text3;
+      ctx.globalAlpha = alpha * 0.32;
+      ctx.fill();
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = T.text3;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.save();
+      ctx.beginPath();
+      roundRect(ex, cy2, edgeW, ch2, Math.min(r, edgeW / 3));
+      ctx.clip();
+      ctx.strokeStyle = T.text3;
+      ctx.globalAlpha = alpha * 0.30;
+      ctx.lineWidth = 1;
+      for (let i = -ch2; i < edgeW + ch2; i += 6) {
+        ctx.beginPath();
+        ctx.moveTo(ex + i, cy2);
+        ctx.lineTo(ex + i + ch2, cy2 + ch2);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = alpha;
+      ctx.restore();
+    } else {
       ctx.fillStyle = T.text;
       ctx.fill();
       ctx.strokeStyle = T.ink;
       ctx.lineWidth = 1;
       ctx.stroke();
-    } else {
-      ctx.fillStyle = T.ink3;
-      ctx.fill();
-      ctx.strokeStyle = T.line2;
-      ctx.lineWidth = 1;
-      ctx.stroke();
-      // рубашка: диагональ
-      ctx.save();
-      ctx.beginPath();
-      roundRect(x, y, w, h, r);
-      ctx.clip();
-      ctx.strokeStyle = T.line;
-      ctx.lineWidth = 1;
-      for (let i = -h; i < w + h; i += 7) {
-        ctx.beginPath();
-        ctx.moveTo(x + i, y);
-        ctx.lineTo(x + i + h, y + h);
-        ctx.stroke();
+
+      if (edgeW > 12) {
+        const sx = edgeW / cw2;
+        ctx.save();
+        ctx.translate(ex, cy2);
+        ctx.scale(sx, 1);
+        const rankSize = Math.round(ch2 * 0.34);
+        ctx.font = `600 ${rankSize}px ${T.sans}`;
+        ctx.fillStyle = T.ink;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText(rank, cw2 * 0.12, ch2 * 0.08);
+        drawSuit(cw2 * 0.5, ch2 * 0.66, Math.min(cw2, ch2) * 0.26, suit);
+        ctx.restore();
       }
-      ctx.restore();
     }
     ctx.restore();
-
-    if (!faceUp) return;
-
-    // ранг
-    const rankSize = Math.round(h * 0.34);
-    ctx.save();
-    ctx.font = `600 ${rankSize}px ${T.sans}`;
-    ctx.fillStyle = T.ink;
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'top';
-    ctx.fillText(rank, x + w * 0.12, y + h * 0.08);
-    ctx.restore();
-
-    // масть — кодом
-    const cx = x + w * 0.5, cy = y + h * 0.66, s = Math.min(w, h) * 0.26;
-    drawSuit(cx, cy, s, suit);
   }
 
   function drawSuit(cx, cy, s, suit) {
@@ -2973,137 +3100,251 @@ const Feed = (function () {
 
   /* ── главная отрисовка ── */
 
+  /* Фишка: круг с ободком и номиналом. Крупная — светлая. */
+  function chip(x, y, r, value, big) {
+    ctx.save();
+    ctx.fillStyle = T.ink;
+    ctx.beginPath();
+    ctx.arc(x + 1.5, y + 1.5, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = big ? T.text : T.ink3;
+    ctx.fill();
+    ctx.strokeStyle = big ? T.text : T.line2;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(x, y, r * 0.68, 0, Math.PI * 2);
+    ctx.strokeStyle = big ? T.ink : T.line;
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+
+    if (r > 6) {
+      ctx.font = '600 ' + Math.round(r * 0.78) + 'px ' + T.mono;
+      ctx.fillStyle = big ? T.ink : T.text2;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(value, x, y + 0.5);
+    }
+    ctx.restore();
+  }
+
+  /* Стек фишек на боксе, без случайности: раскладка детерминирована. */
+  function chipStack(cx, cy, count, r) {
+    const perRow = 3;
+    const gap = r * 1.9;
+    for (let i = 0; i < count; i++) {
+      const row = Math.floor(i / perRow);
+      const col = i % perRow;
+      const x = cx + (col - (perRow - 1) / 2) * gap;
+      const y = cy - row * (r * 0.55);
+      chip(x, y, r, '1', true);
+    }
+  }
+
   function draw(state) {
     if (!ctx) return;
 
     const w = LW(), h = LH();
     ctx.clearRect(0, 0, w, h);
 
-    // Внутренняя поверхность камеры
     rect(0, 0, w, h, T.ink2);
 
-    const pad = 12;
+    const anim = state.anim || { arrive: {}, flip: 0, pay: 0, seal: 0 };
+    const padX = 12;
+    const padY = 10;
 
-    // ── Верхняя строка служебных меток ──
-    const recPulse = 0.55 + 0.45 * Math.abs(Math.sin(state.t / 420));
+    /* ───── Верхняя служебная строка (высота 26) ───── */
+    const headH = 26;
+    const recPulse = 0.55 + 0.45 * Math.abs(Math.sin(state.t / 380));
     ctx.save();
     ctx.globalAlpha = state.roundClosed ? 0.2 : recPulse;
     ctx.fillStyle = T.seal;
     ctx.beginPath();
-    ctx.arc(pad + 4, 15, 3.5, 0, Math.PI * 2);
+    ctx.arc(padX + 4, padY + 8, 3.2, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
-    text('REC', pad + 12, 19, { size: 11, color: T.text2, spacing: 1.6 });
-    text('CAM 1', pad + 52, 19, { size: 11, color: T.text3, spacing: 1.6 });
-    text('1080p25', w - pad, 19, { size: 11, color: T.text3, align: 'right', spacing: 1 });
 
-    line(pad, 28, w - pad, 28, T.line);
+    text('REC', padX + 12, padY + 12, { size: 10, color: T.text2, spacing: 1.4 });
+    text('CAM 1', padX + 48, padY + 12, { size: 10, color: T.text3, spacing: 1.2 });
 
-    // ── Зона стола ──
-    const tableTop = 38;
-    const tableH = h - tableTop - 74;
-    const tableW = w - pad * 2;
-    rect(pad, tableTop, tableW, tableH, T.ink);
+    const phaseLabel = {
+      idle: 'ОЖИДАНИЕ', betting: 'ПРИЁМ СТАВОК', dealing: 'РАЗДАЧА',
+      reveal: 'ВСКРЫТИЕ', payout: 'ВЫПЛАТА', closed: 'ЗАПИСЬ',
+    }[state.phase] || '';
+    text(phaseLabel, w - padX, padY + 12, { size: 9, color: T.text4 || T.text3, align: 'right', spacing: 1.2 });
 
+    line(padX, padY + headH - 6, w - padX, padY + headH - 6, T.line);
+
+    /* ───── Подвал (высота 32) ───── */
+    const footH = 32;
+    const footY = h - padY - 6;
+    const footLineY = h - footH;
+    line(padX, footLineY, w - padX, footLineY, T.line);
+
+    text('ШУЗ', padX, footY, { size: 9, color: T.text3, spacing: 1 });
+    text(state.shoe + '/416', padX + 30, footY, { size: 11, color: T.text2 });
+
+    const barW = 40;
+    const bx = padX + 84;
+    if (bx + barW < w - 86) {
+      rect(bx, footY - 6, barW, 3, T.ink3);
+      rect(bx, footY - 6, Math.max(1, barW * ((416 - state.shoe) / 416)), 3, T.text3);
+    }
+
+    text(window.TIMELINE.timecode(state.t), w - padX, footY, {
+      size: 11, color: T.text2, align: 'right',
+    });
+    text('TC', w - padX, footY - 11, { size: 8, color: T.text3, align: 'right', spacing: 1 });
+
+    /* ───── Стол: всё между шапкой и подвалом ───── */
+    const tableTop = padY + headH;
+    const tableH = footLineY - tableTop - 4;
+    const tableW = w - padX * 2;
+    rect(padX, tableTop, tableW, tableH, T.ink);
+
+    // Дальний борт
     ctx.save();
     ctx.beginPath();
     ctx.strokeStyle = T.line;
     ctx.lineWidth = 1;
-    ctx.moveTo(pad + 8, tableTop + tableH - 18);
-    ctx.quadraticCurveTo(w / 2, tableTop + tableH + 18, w - pad - 8, tableTop + tableH - 18);
+    ctx.moveTo(padX + 8, tableTop + tableH - 12);
+    ctx.quadraticCurveTo(w / 2, tableTop + tableH + 12, w - padX - 8, tableTop + tableH - 12);
     ctx.stroke();
     ctx.restore();
 
-    // ── Две позиции: Дракон слева, Тигр справа ──
-    const cardMaxW = 62;
-    const cw = Math.min(cardMaxW, (tableW - 110) / 2, (tableH - 60) / 1.42);
+    /* ── Вертикальная сетка стола: две линии ── */
+    ctx.save();
+    ctx.strokeStyle = T.line;
+    ctx.setLineDash([2, 5]);
+    for (const frac of [1 / 3, 2 / 3]) {
+      const x = padX + tableW * frac;
+      ctx.beginPath();
+      ctx.moveTo(x, tableTop + 8);
+      ctx.lineTo(x, tableTop + tableH - 20);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    /* ── Карты: высота стола делится на зоны ── */
+    const labelH = 12;                       // подпись «ДРАКОН»
+    const statusH = 14;                      // «ПРИЁМ СТАВОК»
+    const resH = state.winner ? 32 : 18;     // строка результата
+    const cardZoneTop = tableTop + labelH + 2;
+    const cardZoneH = tableH - labelH - statusH - resH - 6;
+
+    const cw = Math.max(32, Math.min(66, (tableW - 92) / 2, cardZoneH / 1.42));
     const ch = cw * 1.42;
-    const cy = tableTop + 30;
-    const dragonX = pad + 16;
-    const tigerX = w - pad - 16 - cw;
+    const cy = cardZoneTop + Math.max(0, (cardZoneH - ch) / 2);
+    const dragonX = padX + 10;
+    const tigerX = w - padX - 10 - cw;
 
-    text('ДРАКОН', dragonX + cw / 2, cy - 8, { size: 10, color: T.text3, align: 'center', spacing: 1.2 });
-    card(dragonX, cy, cw, ch,
-      state.cards.dragon ? state.cards.dragon[0] : '',
-      state.cards.dragon ? state.cards.dragon.slice(1) : '',
-      state.cards.dragon ? state.revealed.dragon : false);
+    text('ДРАКОН', dragonX + cw / 2, tableTop + labelH - 2, {
+      size: 8, color: T.text3, align: 'center', spacing: 0.8,
+    });
+    text('ТИГР', tigerX + cw / 2, tableTop + labelH - 2, {
+      size: 8, color: T.text3, align: 'center', spacing: 0.8,
+    });
 
-    text('ТИГР', tigerX + cw / 2, cy - 8, { size: 10, color: T.text3, align: 'center', spacing: 1.2 });
-    card(tigerX, cy, cw, ch,
-      state.cards.tiger ? state.cards.tiger[0] : '',
-      state.cards.tiger ? state.cards.tiger.slice(1) : '',
-      state.cards.tiger ? state.revealed.tiger : false);
+    if (state.cards.dragon) {
+      card(dragonX, cy, cw, ch, state.cards.dragon[0], state.cards.dragon.slice(1), false,
+        anim.arrive.dragon, anim.flip);
+    } else {
+      ctx.save();
+      ctx.strokeStyle = T.line;
+      ctx.setLineDash([2, 4]);
+      ctx.strokeRect(dragonX + 0.5, cy + 0.5, cw - 1, ch - 1);
+      ctx.restore();
+    }
 
-    // ── Центральная зона: ставки ──
-    const midX = dragonX + cw + 12;
-    const midW = tigerX - 12 - midX;
-    if (midW > 50) {
+    if (state.cards.tiger) {
+      card(tigerX, cy, cw, ch, state.cards.tiger[0], state.cards.tiger.slice(1), false,
+        anim.arrive.tiger, anim.flip);
+    } else {
+      ctx.save();
+      ctx.strokeStyle = T.line;
+      ctx.setLineDash([2, 4]);
+      ctx.strokeRect(tigerX + 0.5, cy + 0.5, cw - 1, ch - 1);
+      ctx.restore();
+    }
+
+    /* ── Боксы ставок между картами ── */
+    const midX = dragonX + cw + 10;
+    const midW = tigerX - 10 - midX;
+    if (midW > 46) {
+      const bw = midW / 3 - 2;
       const zones = [
-        { key: 'dragon', label: 'ДРАКОН', x: midX, w: midW / 3 - 3 },
-        { key: 'tie', label: 'НИЧЬЯ', x: midX + midW / 3, w: midW / 3 - 3 },
-        { key: 'tiger', label: 'ТИГР', x: midX + (midW / 3) * 2, w: midW / 3 - 3 },
+        { key: 'dragon', label: 'ДРАКОН', x: midX },
+        { key: 'tie', label: 'НИЧЬЯ', x: midX + midW / 3 },
+        { key: 'tiger', label: 'ТИГР', x: midX + (midW / 3) * 2 },
       ];
       for (const z of zones) {
         const amount = state.bets[z.key] || 0;
-        const active = amount > 0;
-        rect(z.x, cy, z.w, ch, active ? T.ink3 : null, active ? T.line2 : T.line);
-        text(z.label, z.x + z.w / 2, cy + ch / 2 - 2, {
-          size: 9, color: active ? T.text : T.text3, align: 'center', spacing: 0.8,
-        });
-        if (active) {
-          text(amount.toFixed(2), z.x + z.w / 2, cy + ch / 2 + 13, {
-            size: 12, color: T.text, align: 'center',
-          });
+        const active = amount > 0.004;
+        const isWin = state.winner === z.key && state.payoutTarget > 0;
+
+        rect(z.x, cy, bw, ch, active ? T.ink3 : null, active ? T.line2 : T.line);
+
+        if (isWin) {
+          const p = 0.55 + 0.45 * Math.abs(Math.sin(state.t / 220));
+          ctx.save();
+          ctx.globalAlpha = p;
+          rect(z.x, cy, bw, ch, null, T.text, 2);
+          ctx.restore();
         }
-        if (state.winner === z.key) rect(z.x, cy, z.w, ch, null, T.text, 2);
+
+        text(z.label, z.x + bw / 2, cy + 10, {
+          size: 7, color: active ? T.text2 : T.text3, align: 'center', spacing: 0.5,
+        });
+
+        if (active) {
+          const n = Math.min(4, Math.max(1, Math.round(amount / 0.25)));
+          const r = Math.max(3.5, Math.min(6.5, bw * 0.12, ch * 0.11));
+          chipStack(z.x + bw / 2, cy + ch * 0.64, n, r);
+        }
       }
-      text(state.betsClosed ? 'СТАВКИ ЗАКРЫТЫ' : 'ПРИЁМ СТАВОК', midX + midW / 2, cy + ch + 16, {
-        size: 10, color: state.betsClosed ? T.text3 : T.text2, align: 'center', spacing: 1.4,
-      });
+
+      text(state.betsClosed ? 'СТАВКИ ЗАКРЫТЫ' : 'ПРИЁМ СТАВОК',
+        midX + midW / 2, cy + ch + statusH - 3, {
+          size: 8, color: state.betsClosed ? T.text3 : T.text2, align: 'center', spacing: 1,
+        });
     }
 
-    // ── Строка результата ──
-    const resY = cy + ch + 38;
+    /* ── Строка результата прижата к низу стола ── */
+    const resY = tableTop + tableH - (state.winner ? 16 : 6);
     if (state.winner) {
-      const label = state.winner === 'dragon' ? 'ДРАКОН' : state.winner === 'tiger' ? 'ТИГР' : 'НИЧЬЯ';
-      text(label + ' ПОБЕЖДАЕТ', w / 2, resY, {
-        size: 15, color: T.text, align: 'center', font: T.sans, weight: '600', spacing: 1.6,
+      const label = state.winner === 'dragon' ? 'ДРАКОН'
+        : state.winner === 'tiger' ? 'ТИГР' : 'НИЧЬЯ';
+      text(label + ' ПОБЕЖДАЕТ · ВЫПЛАТА ' + state.payout.toFixed(2), w / 2, resY, {
+        size: 11, color: T.text, align: 'center', font: T.sans, weight: '600', spacing: 0.8,
       });
-      text('ВЫПЛАТА ' + state.payout.toFixed(2), w / 2, resY + 17, {
-        size: 12, color: T.text2, align: 'center', spacing: 1.2,
-      });
-    } else {
-      text(state.roundOpen ? 'РАУНД ' + state.shoe : 'ОЖИДАНИЕ', w / 2, resY, {
-        size: 11, color: T.text3, align: 'center', spacing: 2,
+    } else if (state.roundOpen) {
+      text('РАУНД R-04 · ' + state.shoe + '/416', w / 2, resY, {
+        size: 8, color: T.text3, align: 'center', spacing: 1.2,
       });
     }
 
-    // ── Нижняя зона: шуз и таймкод ──
-    const footY = h - 14;
-    line(pad, footY - 14, w - pad, footY - 14, T.line);
-
-    text('ШУЗ', pad, footY, { size: 10, color: T.text3, spacing: 1.2 });
-    text(state.shoe + ' / 416', pad + 34, footY, { size: 12, color: T.text2 });
-
-    const barW = 46;
-    const bx = pad + 100;
-    if (bx + barW < w - 90) {
-      rect(bx, footY - 7, barW, 3, T.ink3);
-      rect(bx, footY - 7, Math.max(1, barW * (state.shoe / 416)), 3, T.text3);
-    }
-
-    text(window.TIMELINE.timecode(state.t), w - pad, footY, {
-      size: 12, color: T.text2, align: 'right',
-    });
-    text('TC', w - pad, footY - 13, { size: 9, color: T.text3, align: 'right', spacing: 1 });
-
-    // Уголки кадра — маркеры кадрирования
+    /* ── Рамка и печать ── */
     corners(5, 5, w - 10, h - 10, 10, T.line2);
 
     if (state.roundClosed) {
-      text('ЗАПИСЬ ОСТАНОВЛЕНА', w / 2, h / 2 - 4, {
-        size: 11, color: T.text3, align: 'center', spacing: 3,
-      });
+      ctx.save();
+      ctx.globalAlpha = 0.9;
+      ctx.translate(w / 2, h / 2);
+      ctx.rotate(-0.06);
+      const bw2 = 140, bh2 = 24;
+      ctx.strokeStyle = T.text3;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(-bw2 / 2, -bh2 / 2, bw2, bh2);
+      ctx.font = '600 12px ' + T.display;
+      ctx.fillStyle = T.text2;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('РАУНД ЗАКРЫТ', 0, 0);
+      ctx.restore();
     }
   }
 

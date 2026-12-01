@@ -499,7 +499,9 @@ body {
   min-height: 100vh;
   display: flex;
   align-items: center;
-  padding-top: clamp(3.8rem, 5vh, 4.4rem);
+  /* 64px — фактическая высота фиксированной шапки, плюс зазор.
+     Через vh нельзя: 5vh на 844px даёт 42px и подпись уезжает под шапку. */
+  padding-top: calc(64px + clamp(1rem, 2.4vh, 1.8rem));
   padding-bottom: clamp(0.5rem, 1.4vh, 1rem);
 }
 
@@ -551,8 +553,8 @@ body {
 
 .hero__sub {
   margin: 0 0 clamp(0.7rem, 1.6vh, 1.1rem);
-  max-width: 82ch;
-  font-size: clamp(0.86rem, 1.05vw, 0.96rem);
+  max-width: 84ch;
+  font-size: clamp(0.84rem, 1vw, 0.94rem);
   color: var(--text-2);
   line-height: 1.55;
 }
@@ -575,8 +577,8 @@ body {
   /* Высота от окна: заголовок + лид + кнопки занимают верх, сцене —
      остаток. 360px минимум: ниже канвас теряет читаемость (карты и подписи
      сжимаются общим масштабом). */
-  height: clamp(340px, calc(100vh - 27rem), 460px);
-  min-height: 340px;
+  height: clamp(320px, calc(100vh - 29rem), 440px);
+  min-height: 320px;
 }
 
 .stage__feed {
@@ -1582,6 +1584,485 @@ body {
 
 .bug__v { color: var(--text-2); line-height: 1.45; }
 
+
+/* ─────────────────────────────────────────────────────────────────────────
+   03 · ЧИТАЛКА GDD
+   ───────────────────────────────────────────────────────────────────────── */
+
+.gddview {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.45fr);
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  margin-bottom: clamp(0.9rem, 2vw, 1.3rem);
+  /* Фиксированная высота: обе колонки соразмерны, обе прокручиваются внутри.
+     Иначе оглавление из 12 пунктов выше листа и они разъезжаются. */
+  height: clamp(360px, 46vh, 440px);
+}
+
+/* Оглавление */
+.gddview__aside {
+  background: var(--ink);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.gddview__asidehead {
+  padding: 0.7rem 0.9rem;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.gddview__docname {
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+.gddview__docsub {
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  color: var(--text-4);
+  letter-spacing: 0.02em;
+}
+
+.gddview__nav {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-2) transparent;
+  flex: 1;
+  min-height: 0;
+}
+
+.gddnav {
+  display: grid;
+  grid-template-columns: 1.9rem minmax(0, 1fr) auto;
+  gap: 0.5rem;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  text-align: left;
+  padding: 0.5rem 0.9rem;
+  background: transparent;
+  border: none;
+  border-left: 2px solid transparent;
+  cursor: pointer;
+  color: var(--text-3);
+  transition: background var(--fast) var(--ease),
+              color var(--fast) var(--ease),
+              border-color var(--fast) var(--ease);
+}
+
+.gddnav:hover { background: var(--ink-2); color: var(--text-2); }
+
+.gddnav.is-on {
+  background: var(--ink-3);
+  border-left-color: var(--seal);
+  color: var(--text);
+}
+
+.gddnav__n {
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  color: var(--text-4);
+  font-variant-numeric: tabular-nums;
+}
+
+.gddnav.is-on .gddnav__n { color: var(--seal-text); }
+
+.gddnav__t {
+  font-size: var(--t-small);
+  line-height: 1.35;
+}
+
+.gddnav__k {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.06em;
+  color: var(--text-4);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Страница документа */
+.gddview__paper {
+  background: var(--paper);
+  color: var(--paper-text);
+  padding: clamp(1rem, 2.4vw, 1.7rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-width: 0;
+  position: relative;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--paper-line-2) transparent;
+}
+
+.gddview__paper::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border: 1px solid var(--paper-line);
+  pointer-events: none;
+}
+
+.gddpaper__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--paper-line-2);
+  margin-bottom: 0.9rem;
+}
+
+.gddpaper__kind {
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--seal);
+}
+
+.gddpaper__of {
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  color: var(--paper-text-3);
+}
+
+.gddpaper__body { flex: 1; }
+.gddpaper__body.is-flip { animation: paperflip 260ms var(--ease) both; }
+
+.gddview__paper.is-flip { animation: paperflip 240ms var(--ease) both; }
+
+@keyframes paperflip {
+  from { opacity: 0.35; transform: translateY(3px); }
+  to { opacity: 1; transform: none; }
+}
+
+.gddpaper__title {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 2vw, 1.5rem);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  line-height: 1.1;
+  color: var(--paper-text);
+}
+
+.gddpaper__lead {
+  margin: 0 0 0.9rem;
+  font-size: var(--t-small);
+  line-height: 1.6;
+  color: var(--paper-text-2);
+}
+
+.gddpaper__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.gddpaper__list li {
+  position: relative;
+  padding-left: 1rem;
+  font-size: var(--t-micro);
+  line-height: 1.5;
+  color: var(--paper-text-2);
+}
+
+.gddpaper__list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.5em;
+  width: 5px;
+  height: 1px;
+  background: var(--seal);
+}
+
+.gddpaper__list--kv { border-top: 1px solid var(--paper-line); }
+
+.gddpaper__list--kv li {
+  padding: 0.32rem 0 0.32rem 1rem;
+  border-bottom: 1px solid var(--paper-line);
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+}
+.gddpaper__list--kv li:last-child { border-bottom: none; }
+
+.gddpaper__note {
+  margin-top: 0.9rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--paper-line-2);
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  line-height: 1.5;
+  color: var(--paper-text-3);
+  font-style: italic;
+}
+
+/* ── Приложение: символы карточками ── */
+
+.symbols { margin-bottom: clamp(0.9rem, 2vw, 1.3rem); }
+
+.symbols__body {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1px;
+  background: var(--line);
+}
+
+.symcard {
+  background: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.7rem 0.9rem;
+  transition: background var(--fast) var(--ease);
+}
+
+.symcard:hover { background: var(--ink-2); }
+
+.symcard__glyph {
+  flex-shrink: 0;
+  min-width: 2.4rem;
+  height: 2.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line-2);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  color: var(--text);
+  background: var(--ink-3);
+}
+
+.symcard__main { min-width: 0; }
+
+.symcard__role {
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-2);
+  margin-bottom: 0.1rem;
+}
+
+.symcard__beh {
+  font-size: var(--t-micro);
+  line-height: 1.45;
+  color: var(--text-3);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   04 · ПРИЁМКА
+   ───────────────────────────────────────────────────────────────────────── */
+
+.qasum {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  margin-bottom: clamp(0.9rem, 2vw, 1.3rem);
+}
+
+.qasum__cell {
+  background: var(--ink);
+  padding: 0.75rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.qasum__cell--fail .qasum__v { color: var(--seal-text); }
+
+.qasum__v {
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 2.4vw, 1.9rem);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.qasum__of {
+  font-size: 0.55em;
+  color: var(--text-4);
+  margin-left: 0.1em;
+  font-family: var(--font-mono);
+}
+
+.qasum__l {
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.qaboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  margin-bottom: clamp(0.9rem, 2vw, 1.3rem);
+}
+
+.qaboard__col {
+  background: var(--ink);
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 0.4rem;
+  min-width: 0;
+}
+
+.qaboard__head {
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-2);
+  padding: 0.6rem 0.9rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--ink-2);
+}
+
+.qaboard__hint {
+  font-size: var(--t-micro);
+  line-height: 1.45;
+  color: var(--text-4);
+  padding: 0.5rem 0.9rem 0.3rem;
+}
+
+.qatest {
+  display: grid;
+  grid-template-columns: 3.4rem minmax(0, 1fr) auto;
+  gap: 0.6rem;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  text-align: left;
+  padding: 0.45rem 0.9rem;
+  background: transparent;
+  border: none;
+  border-left: 2px solid transparent;
+  cursor: pointer;
+  color: var(--text-2);
+  transition: background var(--fast) var(--ease),
+              opacity var(--fast) var(--ease),
+              border-color var(--fast) var(--ease);
+}
+
+.qatest:hover { background: var(--ink-2); }
+
+.qatest.is-hit {
+  background: var(--ink-3);
+  border-left-color: var(--text);
+}
+
+.qatest.is-dim { opacity: 0.28; }
+
+.qatest--fail { border-left-color: var(--seal-line); }
+.qatest--fail.is-hit { background: var(--seal-ink); border-left-color: var(--seal); }
+
+.qatest__id {
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  color: var(--text-4);
+  letter-spacing: 0.04em;
+}
+
+.qatest--fail .qatest__id { color: var(--seal-text); }
+
+.qatest__check {
+  font-size: var(--t-micro);
+  line-height: 1.4;
+}
+
+.qatest__status {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+.qatest--fail .qatest__status { color: var(--seal-text); }
+
+.qarule {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 44px;
+  text-align: left;
+  padding: 0.45rem 0.9rem;
+  background: transparent;
+  border: none;
+  border-left: 2px solid transparent;
+  cursor: pointer;
+  transition: background var(--fast) var(--ease),
+              opacity var(--fast) var(--ease),
+              border-color var(--fast) var(--ease);
+}
+
+.qarule:hover { background: var(--ink-2); }
+
+.qarule.is-hit {
+  background: var(--ink-3);
+  border-left-color: var(--text);
+}
+
+.qarule.is-dim { opacity: 0.28; }
+
+.qarule--hasfail.is-hit {
+  background: var(--seal-ink);
+  border-left-color: var(--seal);
+}
+
+.qarule__label {
+  font-size: var(--t-micro);
+  line-height: 1.4;
+  color: var(--text-2);
+}
+
+.qarule.is-hit .qarule__label { color: var(--text); }
+
+.qarule__cov {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.06em;
+  color: var(--text-4);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.qarule--hasfail .qarule__cov { color: var(--seal-text); }
+.qarule--empty .qarule__cov { color: var(--text-4); }
+
+.bug { margin-bottom: clamp(0.9rem, 2vw, 1.3rem); }
+
+.qa__note--dim { color: var(--text-4); }
+
+
 /* ─────────────────────────────────────────────────────────────────────────
    СЕКЦИЯ 05: журнал проектов
    ───────────────────────────────────────────────────────────────────────── */
@@ -1982,6 +2463,18 @@ body {
 }
 
 @media (max-width: 900px) {
+  /* Читалка и доска приёмки: одна колонка, без внутренней прокрутки */
+  .gddview {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+  .gddview__aside { border-bottom: 1px solid var(--line); }
+  .gddview__nav { max-height: none; overflow: visible; }
+  .gddview__paper { overflow: visible; min-height: 0; }
+  .qaboard { grid-template-columns: minmax(0, 1fr); }
+  .qasum { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .symbols__body { grid-template-columns: minmax(0, 1fr); }
+
   .top__nav { display: none; }
   .top__menu { display: inline-flex; }
   .stage { grid-template-columns: minmax(0, 1fr); }
@@ -2018,6 +2511,11 @@ body {
 }
 
 @media (max-width: 480px) {
+  .gddnav { grid-template-columns: 1.6rem minmax(0, 1fr); }
+  .gddnav__k { display: none; }
+  .qatest { grid-template-columns: 2.9rem minmax(0, 1fr); }
+  .qatest__status { display: none; }
+  .qarule { flex-direction: column; align-items: flex-start; gap: 0.15rem; }
   .stats { grid-template-columns: minmax(0, 2fr); }
   .entry { grid-template-columns: minmax(0, 1fr) 5rem; }
   .entry__time { grid-column: 1; }
@@ -2345,12 +2843,102 @@ C.docs = {
   gdd: {
     title: 'GDD · Neon Carnival',
     subtitle: '12 разделов · порядок чтения, а не порядок написания',
-    sections: [
-      'Обзор игры', 'Структура поля', 'Таблица символов', 'Линии выплат',
-      'Wild и Scatter', 'Бонусная функция', 'Состояния и переходы',
-      'Экономика сессии', 'Пограничные случаи', 'Ошибки и отказы',
-      'Решения по дизайну', 'Открытые вопросы',
-    ],
+    /* Каждый раздел: что внутри и какой блок. Клик по списку показывает
+       выбранный раздел как страницу документа. */
+    reader: {
+      hint: 'Выберите раздел слева — справа откроется его содержимое',
+      of: 'раздел {n} из 12',
+      sections: [
+        {
+          t: 'Обзор игры', kind: 'текст',
+          body: 'Neon Carnival — видео-слот 5×3 с девятью линиями. Тема — ночной карнавал. ' +
+                'Цель демо — читаемая механика, а не расчёт RTP.',
+          extra: [
+            'Платформа: браузер, целевая — HTML5-казино',
+            'Поле: 5 барабанов × 3 ряда, 9 фиксированных линий',
+            'Ключевая фича: бонус Prize Parade с выбором павильона',
+          ],
+          note: 'Что за игра, для кого и что именно доказывает демо.',
+        },
+        {
+          t: 'Структура поля', kind: 'схема',
+          body: 'Пять барабанов по три ряда. Девять фиксированных линий проходят ' +
+                'по всем барабанам, у каждой свой номер и рисунок на поле.',
+          extra: ['Строки 0–2 на каждом барабане', 'Линии нумеруются 1–9', 'Ставка делится поровну по линиям'],
+          note: 'Геометрия поля: без неё нельзя посчитать ни одну выплату.',
+        },
+        {
+          t: 'Таблица символов', kind: 'таблица',
+          body: 'Девять символов: три младших, четыре средних, Wild и Scatter. ' +
+                'У каждого — роль и поведение при выпадении.',
+          extra: ['Младшие: T, J, Q', 'Старшие: K, A, B, S', 'Особые: W (Wild), X (Scatter)'],
+          note: 'Что значит каждый символ и как он себя ведёт.',
+        },
+        {
+          t: 'Линии выплат', kind: 'таблица',
+          body: 'Девять линий с координатами по каждому барабану. Совпадение ' +
+                'считается слева направо, от трёх символов подряд.',
+          extra: ['Три горизонтали', 'Две диагонали', 'Четыре ломаные'],
+          note: 'Где именно считается серия и с какой стороны.',
+        },
+        {
+          t: 'Wild и Scatter', kind: 'правила',
+          body: 'Wild подменяет любой символ, кроме Scatter. Scatter платит ' +
+                'в любом месте поля и запускает бонус от трёх штук.',
+          extra: ['Wild не может быть базой серии', 'Scatter не участвует в линиях', 'Три Scatter → бонус'],
+          note: 'Два особых символа и их взаимное исключение.',
+        },
+        {
+          t: 'Бонусная функция', kind: 'схема',
+          body: 'Prize Parade: три павильона, игрок выбирает один. Множитель, ' +
+                'дополнительные вращения или насыщение Wild.',
+          extra: ['Павильон «Множитель» ×2', 'Павильон «Вращения» +8', 'Павильон «Wild Show»'],
+          note: 'Как устроен бонус и почему выбор, а не случай.',
+        },
+        {
+          t: 'Состояния и переходы', kind: 'схема',
+          body: 'Шесть состояний раунда. У каждого один вход и один выход, ' +
+                'бонус не может начаться из Evaluate.',
+          extra: ['Ready → Spinning → Evaluating', 'Result → Bonus Trigger', 'Bonus Game → Ready'],
+          note: 'Главный раздел: если переход нельзя нарисовать стрелкой, механика не продумана.',
+        },
+        {
+          t: 'Экономика сессии', kind: 'таблица',
+          body: 'Бюджет сессии, стоимость вращения, ожидаемое число бонусов на ' +
+                'сотню спинов. Считается по частотам символов.',
+          extra: ['Ставка 9 за спин', 'Частота бонуса ~0,38%', 'Ожидание: 1 бонус на 260 спинов'],
+          note: 'Сколько стоит сессия игрока и как часто он видит бонус.',
+        },
+        {
+          t: 'Пограничные случаи', kind: 'список',
+          body: 'Что если Wild на всех пяти барабанах. Что если Scatter на первом ' +
+                'и последнем. Что если серия прервалась на четвёртом.',
+          extra: ['Five Wild — максимальная выплата', 'Scatter + линия одновременно', 'Обрыв серии на 4-м символе'],
+          note: 'Вопросы, которые не должны решаться в коде по ходу.',
+        },
+        {
+          t: 'Ошибки и отказы', kind: 'список',
+          body: 'Недостаточно средств, разрыв соединения в раунде, смена языка ' +
+                'во время спина. Что видит игрок и что пишется в лог.',
+          extra: ['Недостаточно средств → спин заблокирован', 'Разрыв → раунд восстанавливается', 'Смена языка → сцена пересобирается (найденный дефект)'],
+          note: 'Здесь же нашёлся TC-09 из секции приёмки.',
+        },
+        {
+          t: 'Решения по дизайну', kind: 'текст',
+          body: 'Почему состояний шесть, а не четыре. Почему бонус с выбором, ' +
+                'а не случайный. Почему выплаты начинаются с трёх, а не с двух.',
+          extra: ['Состояния раньше картинок', 'Выбор вместо рулетки', 'Три как минимальная серия'],
+          note: 'Каждое решение с причиной — иначе через полгода не вспомнить.',
+        },
+        {
+          t: 'Открытые вопросы', kind: 'список',
+          body: 'Что ещё не решено и почему это нормально. Документ без открытых ' +
+                'вопросов почти всегда означает, что их не искали.',
+          extra: ['Баланс множителей бонуса', 'Поведение при 4+ Scatter', 'Локализация таблицы выплат'],
+          note: 'Список незакрытого — признак живого документа.',
+        },
+      ],
+    },
   },
   symbols: {
     title: 'Таблица символов',
@@ -2406,33 +2994,39 @@ C.qa = {
   cases: {
     title: 'Тест-кейсы',
     head: ['ID', 'Проверка', 'Ожидание', 'Статус'],
+    /* group — для группировки в списке, rule — какое правило проверяет.
+       Именно по rule строится матрица трассируемости ниже: связь задаётся
+       один раз здесь, а не дублируется в двух таблицах. */
     rows: [
-      { id: 'TC-01', check: 'Спин списывает ставку', expect: 'Баланс −9', status: 'pass' },
-      { id: 'TC-02', check: 'Линия из 3 платит по таблице', expect: 'Выплата = paytable[3]', status: 'pass' },
-      { id: 'TC-03', check: 'Wild подменяет символ', expect: 'Серия продолжается', status: 'pass' },
-      { id: 'TC-04', check: 'Wild не подменяет Scatter', expect: 'Серия обрывается', status: 'pass' },
-      { id: 'TC-05', check: '3 Scatter запускают бонус', expect: 'Переход Bonus Trigger', status: 'pass' },
-      { id: 'TC-06', check: 'Выход из бонуса возвращает Ready', expect: 'Ставка не списана', status: 'pass' },
-      { id: 'TC-07', check: 'Недостаточно средств', expect: 'Спин заблокирован', status: 'pass' },
-      { id: 'TC-08', check: 'Разрыв соединения в раунде', expect: 'Раунд восстанавливается', status: 'pass' },
-      { id: 'TC-09', check: 'Смена языка во время спина', expect: 'Раунд не сбрасывается', status: 'fail' },
+      { id: 'TC-01', group: 'Ставка', rule: 'balance', check: 'Спин списывает ставку', expect: 'Баланс −9', status: 'pass' },
+      { id: 'TC-02', group: 'Выплаты', rule: 'lines', check: 'Линия из 3 платит по таблице', expect: 'Выплата = paytable[3]', status: 'pass' },
+      { id: 'TC-03', group: 'Выплаты', rule: 'wild', check: 'Wild подменяет символ', expect: 'Серия продолжается', status: 'pass' },
+      { id: 'TC-04', group: 'Выплаты', rule: 'wild', check: 'Wild не подменяет Scatter', expect: 'Серия обрывается', status: 'pass' },
+      { id: 'TC-05', group: 'Бонус', rule: 'scatter', check: '3 Scatter запускают бонус', expect: 'Переход Bonus Trigger', status: 'pass' },
+      { id: 'TC-06', group: 'Бонус', rule: 'scatter', check: 'Выход из бонуса возвращает Ready', expect: 'Ставка не списана', status: 'pass' },
+      { id: 'TC-07', group: 'Ставка', rule: 'balance', check: 'Недостаточно средств', expect: 'Спин заблокирован', status: 'pass' },
+      { id: 'TC-08', group: 'Устойчивость', rule: 'net', check: 'Разрыв соединения в раунде', expect: 'Раунд восстанавливается', status: 'pass' },
+      { id: 'TC-09', group: 'Устойчивость', rule: 'i18n', check: 'Смена языка во время спина', expect: 'Раунд не сбрасывается', status: 'fail' },
     ],
     failNote:
       'TC-09 падает: состояние спина живёт в сцене, а не в модели, и смена языка ' +
       'пересобирает сцену. Найден при прогоне, не исправлен — вынесен в отчёт.',
   },
   trace: {
-    title: 'Матрица трассируемости',
-    note: 'Каждый пункт правил покрыт тестом. Непокрытых нет — это и проверяет матрица.',
-    head: ['Правило', 'Покрыто'],
-    rows: [
-      ['Ставка и баланс', 'TC-01, TC-07'],
-      ['Выплаты по линиям', 'TC-02'],
-      ['Wild', 'TC-03, TC-04'],
-      ['Scatter и бонус', 'TC-05, TC-06'],
-      ['Устойчивость соединения', 'TC-08'],
-      ['Локализация', 'TC-09 (FAIL)'],
+    title: 'Трассируемость',
+    hint: 'Клик по правилу — подсветятся покрывающие его тесты. И наоборот.',
+    /* Правила, которые обязаны быть покрыты. Покрытие считается из cases.rows
+       по полю rule: одна связь — один источник правды. */
+    rules: [
+      { id: 'balance', label: 'Ставка и баланс', need: 2 },
+      { id: 'lines', label: 'Выплаты по линиям', need: 1 },
+      { id: 'wild', label: 'Wild', need: 2 },
+      { id: 'scatter', label: 'Scatter и бонус', need: 2 },
+      { id: 'net', label: 'Устойчивость соединения', need: 1 },
+      { id: 'i18n', label: 'Локализация', need: 1 },
     ],
+    note: 'Все шесть правил покрыты. Одно покрытие ведёт на FAIL — это не пробел, а найденный дефект.',
+    uncovered: 'НЕПОКРЫТО',
   },
   bug: {
     title: 'Баг-репорт · TC-09',
@@ -4187,11 +4781,13 @@ window.RTPView = RTPView;
 
 // ── src/protocol.js ──
 /* ============================================================================
-   protocol.js — секции 04 (приёмка), 05 (журнал), 06 (итог).
+   protocol.js — секции 03 (документация), 04 (приёмка), 05 (журнал), 06 (итог).
    ---------------------------------------------------------------------------
-   Все три — про одно: документ, который можно проверить. Приёмка показывает
-   тест-кейсы и один честный FAIL, журнал — проекты с артефактами, итог —
-   штамп и акт о несоответствии.
+   03 и 04 сделаны интерактивными не ради эффекта, а потому что это честнее:
+   документ показывается как читалка (выбрал раздел — видишь содержимое), а
+   трассируемость — как связь: клик по правилу подсвечивает покрывающие тесты
+   и наоборот. Связь задана один раз в данных (cases.rows[].rule), поэтому
+   матрица не может разойтись с тестами.
    ========================================================================== */
 
 const Protocol = (function () {
@@ -4203,62 +4799,272 @@ const Protocol = (function () {
     return e;
   }
 
-  /* ── Секция 04: приёмка ── */
+  /* ─────────────────────────────────────────────────────────────────────
+     03 · ДОКУМЕНТАЦИЯ — читалка GDD
+     ───────────────────────────────────────────────────────────────────── */
+
+  function buildDocs(container) {
+    const d = C.docs;
+    const r = d.gdd.reader;
+    const sections = r.sections;
+
+    const wrap = el('div', 'gddview');
+
+    /* ── Левая колонка: оглавление документа ── */
+    const aside = el('div', 'gddview__aside');
+    aside.appendChild(el('div', 'gddview__asidehead', `
+      <span class="gddview__docname">${d.gdd.title}</span>
+      <span class="gddview__docsub">${d.gdd.subtitle}</span>
+    `));
+
+    const nav = el('nav', 'gddview__nav');
+    nav.setAttribute('aria-label', 'Разделы документа');
+
+    const navItems = [];
+    sections.forEach((sec, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'gddnav' + (i === 0 ? ' is-on' : '');
+      b.dataset.i = String(i);
+      b.innerHTML = `
+        <span class="gddnav__n">${String(i + 1).padStart(2, '0')}</span>
+        <span class="gddnav__t">${sec.t}</span>
+        <span class="gddnav__k">${sec.kind}</span>
+      `;
+      b.setAttribute('aria-current', i === 0 ? 'true' : 'false');
+      nav.appendChild(b);
+      navItems.push(b);
+    });
+    aside.appendChild(nav);
+    wrap.appendChild(aside);
+
+    /* ── Правая колонка: страница документа ── */
+    const paper = el('div', 'gddview__paper');
+    const paperHead = el('div', 'gddpaper__head');
+    const paperBody = el('div', 'gddpaper__body');
+    const paperNote = el('div', 'gddpaper__note');
+    paper.appendChild(paperHead);
+    paper.appendChild(paperBody);
+    paper.appendChild(paperNote);
+    wrap.appendChild(paper);
+
+    /* Отрисовка выбранного раздела: полная замена содержимого.
+       Это документ, а не лента — состояние одно, поэтому перерисовка честная. */
+    function show(i) {
+      const sec = sections[i];
+
+      navItems.forEach((b, k) => {
+        const on = k === i;
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-current', on ? 'true' : 'false');
+      });
+
+      paperHead.innerHTML = `
+        <span class="gddpaper__kind">${sec.kind}</span>
+        <span class="gddpaper__of">${r.of.replace('{n}', String(i + 1))}</span>
+      `;
+
+      /* Блоки: текст, список, таблица, схема — разный вид, одна структура. */
+      const blocks = [];
+      blocks.push(`<h3 class="gddpaper__title">${sec.t}</h3>`);
+      blocks.push(`<p class="gddpaper__lead">${sec.body}</p>`);
+
+      if (sec.extra && sec.extra.length) {
+        if (sec.kind === 'таблица' || sec.kind === 'схема') {
+          blocks.push('<ul class="gddpaper__list gddpaper__list--kv">' +
+            sec.extra.map(x => `<li>${x}</li>`).join('') + '</ul>');
+        } else {
+          blocks.push('<ul class="gddpaper__list">' +
+            sec.extra.map(x => `<li>${x}</li>`).join('') + '</ul>');
+        }
+      }
+      paperBody.innerHTML = blocks.join('');
+      paperNote.textContent = sec.note;
+
+      // Плавное появление: документ «перевернули»
+      paper.classList.remove('is-flip');
+      void paper.offsetWidth;
+      paper.classList.add('is-flip');
+    }
+
+    nav.addEventListener('click', (ev) => {
+      const b = ev.target.closest('.gddnav');
+      if (!b) return;
+      show(Number(b.dataset.i));
+    });
+
+    // Клавиатура: стрелки ходят по оглавлению
+    nav.addEventListener('keydown', (ev) => {
+      if (ev.key !== 'ArrowDown' && ev.key !== 'ArrowUp') return;
+      const cur = navItems.findIndex(b => b.classList.contains('is-on'));
+      const next = ev.key === 'ArrowDown'
+        ? Math.min(navItems.length - 1, cur + 1)
+        : Math.max(0, cur - 1);
+      ev.preventDefault();
+      navItems[next].focus();
+      show(next);
+    });
+
+    container.appendChild(wrap);
+    show(0);
+
+    /* ── Таблица символов: отдельным блоком под читалкой ── */
+    const sym = el('div', 'panel symbols');
+    sym.appendChild(el('div', 'panel__bar', `
+      <span class="panel__label">${d.symbols.title}</span>
+      <span class="panel__tag">ПРИЛОЖЕНИЕ К РАЗДЕЛУ 03</span>
+    `));
+    const symBody = el('div', 'symbols__body');
+
+    // Символы показаны карточками, а не строкой таблицы: видно иерархию
+    for (const [sym_name, role, behaviour] of d.symbols.rows) {
+      const card = el('div', 'symcard');
+      card.innerHTML = `
+        <div class="symcard__glyph">${sym_name.split(' · ')[0]}</div>
+        <div class="symcard__main">
+          <div class="symcard__role">${role}</div>
+          <div class="symcard__beh">${behaviour}</div>
+        </div>
+      `;
+      symBody.appendChild(card);
+    }
+    sym.appendChild(symBody);
+    container.appendChild(sym);
+
+    /* ── Три решения: оставляем, но компактнее ── */
+    const dec = el('div', 'decisions');
+    dec.appendChild(el('h3', 'decisions__title', d.decisions.title));
+    for (const it of d.decisions.items) {
+      dec.appendChild(el('article', 'decisions__item', `
+        <h4 class="decisions__t">${it.t}</h4>
+        <p class="decisions__d">${it.d}</p>
+      `));
+    }
+    container.appendChild(dec);
+  }
+
+  /* ─────────────────────────────────────────────────────────────────────
+     04 · ПРИЁМКА — связная матрица трассируемости
+     ───────────────────────────────────────────────────────────────────── */
+
   function buildQA(container) {
     const q = C.qa;
+    const cases = q.cases.rows;
 
-    // Тест-кейсы
-    const cases = el('div', 'panel cases');
-    cases.appendChild(el('div', 'panel__bar', `
-      <span class="panel__label">${q.cases.title}</span>
-      <span class="panel__tag">${q.cases.rows.filter(r => r.status === 'pass').length}/${q.cases.rows.length} PASS</span>
-    `));
-    const casesBody = el('div', 'cases__body');
+    /* Покрытие считаем из данных: связь задана один раз в cases[].rule. */
+    const coverage = {};
+    for (const rule of q.trace.rules) coverage[rule.id] = [];
+    for (const c of cases) {
+      if (coverage[c.rule]) coverage[c.rule].push(c);
+    }
 
-    const tbl = el('table', 'tbl tbl--cases');
-    const thead = el('thead');
-    thead.innerHTML = '<tr>' + q.cases.head.map(h => `<th>${h}</th>`).join('') + '</tr>';
-    tbl.appendChild(thead);
-    const tbody = el('tbody');
-    for (const r of q.cases.rows) {
-      const tr = document.createElement('tr');
-      tr.className = 'tbl__row tbl__row--' + r.status;
-      tr.innerHTML = `
-        <td class="tbl__id">${r.id}</td>
-        <td class="tbl__check">${r.check}</td>
-        <td class="tbl__expect">${r.expect}</td>
-        <td class="tbl__status"><span class="status status--${r.status}">${r.status === 'pass' ? C.ui.pass : C.ui.fail}</span></td>
+    /* ── Верх: сводка из трёх чисел ── */
+    const passed = cases.filter(c => c.status === 'pass').length;
+    const failed = cases.length - passed;
+    const coveredRules = Object.values(coverage).filter(a => a.length > 0).length;
+
+    const summary = el('div', 'qasum');
+    summary.innerHTML = `
+      <div class="qasum__cell">
+        <span class="qasum__v">${cases.length}</span>
+        <span class="qasum__l">тест-кейсов</span>
+      </div>
+      <div class="qasum__cell">
+        <span class="qasum__v">${passed}<span class="qasum__of">/${cases.length}</span></span>
+        <span class="qasum__l">прошло</span>
+      </div>
+      <div class="qasum__cell qasum__cell--fail">
+        <span class="qasum__v">${failed}</span>
+        <span class="qasum__l">открыт</span>
+      </div>
+      <div class="qasum__cell">
+        <span class="qasum__v">${coveredRules}<span class="qasum__of">/${q.trace.rules.length}</span></span>
+        <span class="qasum__l">правил покрыто</span>
+      </div>
+    `;
+    container.appendChild(summary);
+
+    /* ── Главный блок: два столбца, связанные подсветкой ── */
+    const board = el('div', 'qaboard');
+
+    /* Правая часть: правила. Левая: тесты. Связь — data-rule. */
+    const testsCol = el('div', 'qaboard__col qaboard__col--tests');
+    testsCol.appendChild(el('div', 'qaboard__head', 'ТЕСТ-КЕЙСЫ'));
+
+    const testEls = [];
+    for (const c of cases) {
+      const node = document.createElement('button');
+      node.type = 'button';
+      node.className = 'qatest qatest--' + c.status;
+      node.dataset.id = c.id;
+      node.dataset.rule = c.rule;
+      node.innerHTML = `
+        <span class="qatest__id">${c.id}</span>
+        <span class="qatest__check">${c.check}</span>
+        <span class="qatest__status">${c.status === 'pass' ? C.ui.pass : C.ui.fail}</span>
       `;
-      tbody.appendChild(tr);
+      testsCol.appendChild(node);
+      testEls.push(node);
     }
-    tbl.appendChild(tbody);
-    casesBody.appendChild(tbl);
-    casesBody.appendChild(el('p', 'cases__note', q.cases.failNote));
-    cases.appendChild(casesBody);
-    container.appendChild(cases);
+    board.appendChild(testsCol);
 
-    // Матрица трассируемости + баг-репорт в две колонки
-    const two = el('div', 'grid-2');
+    /* Колонка правил */
+    const rulesCol = el('div', 'qaboard__col qaboard__col--rules');
+    rulesCol.appendChild(el('div', 'qaboard__head', q.trace.title));
+    rulesCol.appendChild(el('div', 'qaboard__hint', q.trace.hint));
 
-    const trace = el('div', 'panel trace');
-    trace.appendChild(el('div', 'panel__bar', `<span class="panel__label">${q.trace.title}</span>`));
-    const traceBody = el('div', 'trace__body');
-    const tt = el('table', 'tbl tbl--trace');
-    tt.innerHTML = '<thead><tr>' + q.trace.head.map(h => `<th>${h}</th>`).join('') + '</tr></thead>';
-    const ttb = el('tbody');
-    for (const [rule, covered] of q.trace.rows) {
-      const tr = document.createElement('tr');
-      const fail = /FAIL/.test(covered);
-      tr.className = 'tbl__row' + (fail ? ' tbl__row--fail' : '');
-      tr.innerHTML = `<td>${rule}</td><td class="tbl__num">${covered}</td>`;
-      ttb.appendChild(tr);
+    const ruleEls = [];
+    for (const rule of q.trace.rules) {
+      const list = coverage[rule.id] || [];
+      const node = document.createElement('button');
+      node.type = 'button';
+      node.className = 'qarule' + (list.length === 0 ? ' qarule--empty' : '');
+      node.dataset.rule = rule.id;
+
+      const hasFail = list.some(c => c.status === 'fail');
+      if (hasFail) node.classList.add('qarule--hasfail');
+
+      node.innerHTML = `
+        <span class="qarule__label">${rule.label}</span>
+        <span class="qarule__cov">${list.length ? list.map(c => c.id.replace('TC-', '')).join(' · ') : q.trace.uncovered}</span>
+      `;
+      rulesCol.appendChild(node);
+      ruleEls.push(node);
     }
-    tt.appendChild(ttb);
-    traceBody.appendChild(tt);
-    traceBody.appendChild(el('p', 'trace__note', q.trace.note));
-    trace.appendChild(traceBody);
-    two.appendChild(trace);
+    board.appendChild(rulesCol);
+    container.appendChild(board);
 
+    /* ── Логика подсветки: одно наведение связывает обе колонки ── */
+    function highlight(ruleId) {
+      for (const t of testEls) {
+        t.classList.toggle('is-dim', !!ruleId && t.dataset.rule !== ruleId);
+        t.classList.toggle('is-hit', !!ruleId && t.dataset.rule === ruleId);
+      }
+      for (const r of ruleEls) {
+        r.classList.toggle('is-dim', !!ruleId && r.dataset.rule !== ruleId);
+        r.classList.toggle('is-hit', !!ruleId && r.dataset.rule === ruleId);
+      }
+    }
+
+    for (const t of testEls) {
+      const on = () => highlight(t.dataset.rule);
+      const off = () => highlight(null);
+      t.addEventListener('mouseenter', on);
+      t.addEventListener('focus', on);
+      t.addEventListener('mouseleave', off);
+      t.addEventListener('blur', off);
+    }
+    for (const r of ruleEls) {
+      const id = r.dataset.rule;
+      const on = () => highlight(id);
+      const off = () => highlight(null);
+      r.addEventListener('mouseenter', on);
+      r.addEventListener('focus', on);
+      r.addEventListener('mouseleave', off);
+      r.addEventListener('blur', off);
+    }
+
+    /* ── Баг-репорт: отдельная карточка «дефекта» ── */
     const bug = el('div', 'panel bug');
     bug.appendChild(el('div', 'panel__bar', `
       <span class="panel__label">${q.bug.title}</span>
@@ -4270,17 +5076,19 @@ const Protocol = (function () {
         `<span class="bug__k">${k}</span><span class="bug__v">${v}</span>`));
     }
     bug.appendChild(bugBody);
-    two.appendChild(bug);
+    container.appendChild(bug);
 
-    container.appendChild(two);
-    container.appendChild(el('p', 'qa__note', q.note));
+    container.appendChild(el('p', 'qa__note', q.cases.failNote));
+    container.appendChild(el('p', 'qa__note qa__note--dim', q.note));
   }
 
-  /* ── Секция 05: журнал ── */
+  /* ─────────────────────────────────────────────────────────────────────
+     05 · ЖУРНАЛ
+     ───────────────────────────────────────────────────────────────────── */
+
   function buildLog(container) {
     const l = C.log;
 
-    // Фильтр
     const filters = el('div', 'filters');
     filters.setAttribute('role', 'group');
     filters.setAttribute('aria-label', 'Фильтр журнала по типу');
@@ -4293,7 +5101,6 @@ const Protocol = (function () {
     }
     container.appendChild(filters);
 
-    // Таблица журнала
     const wrap = el('div', 'panel logtbl');
     wrap.appendChild(el('div', 'panel__bar', `
       <span class="panel__label">ЗАПИСИ ПРОЕКТОВ</span>
@@ -4346,11 +5153,13 @@ const Protocol = (function () {
     });
   }
 
-  /* ── Секция 06: итог ── */
+  /* ─────────────────────────────────────────────────────────────────────
+     06 · ИТОГ
+     ───────────────────────────────────────────────────────────────────── */
+
   function buildProtocol(container) {
     const p = C.protocol;
 
-    // Штамп + заключение
     const verdict = el('div', 'panel verdictblock');
     const vb = el('div', 'verdictblock__body');
 
@@ -4368,7 +5177,6 @@ const Protocol = (function () {
     verdict.appendChild(vb);
     container.appendChild(verdict);
 
-    // Чек-лист + 90 дней в две колонки
     const two = el('div', 'grid-2');
 
     const check = el('div', 'panel check');
@@ -4398,7 +5206,6 @@ const Protocol = (function () {
 
     container.appendChild(two);
 
-    // Акт о несоответствии — на бумаге
     const nc = el('section', 'nc');
     nc.setAttribute('aria-labelledby', 'nc-title');
     nc.innerHTML = `
@@ -4423,7 +5230,6 @@ const Protocol = (function () {
     nc.appendChild(ncTbl);
     container.appendChild(nc);
 
-    // Контакты
     const contact = el('div', 'panel contact');
     contact.appendChild(el('div', 'panel__bar', `<span class="panel__label">${p.contact.title}</span>`));
     const cb = el('div', 'contact__body');
@@ -4459,7 +5265,7 @@ const Protocol = (function () {
     container.appendChild(contact);
   }
 
-  return { buildQA, buildLog, buildProtocol };
+  return { buildDocs, buildQA, buildLog, buildProtocol };
 })();
 
 window.Protocol = Protocol;
@@ -4679,56 +5485,27 @@ window.Protocol = Protocol;
         </header>
         <p class="lead">${d.lead}</p>
 
-        <div class="docs">
-          <div class="panel gdd">
-            <div class="panel__bar">
-              <span class="panel__label">${d.gdd.title}</span>
-              <span class="panel__tag">${d.gdd.subtitle}</span>
+        <div class="panel states">
+          <div class="panel__bar"><span class="panel__label">${d.states.title}</span></div>
+          <div class="states__body">
+            <div class="states__flow">
+              ${d.states.flow.map((s, i) => `
+                <div class="states__node">
+                  <span class="states__name">${s}</span>
+                  ${i < d.states.flow.length - 1 ? '<span class="states__arrow" aria-hidden="true">→</span>' : ''}
+                </div>
+                ${i === d.states.flow.length - 1 ? '<div class="states__back" aria-hidden="true">↺ в Ready</div>' : ''}
+              `).join('')}
             </div>
-            <ol class="gdd__list">
-              ${d.gdd.sections.map((s, i) => `<li class="gdd__item"><span class="gdd__n">${String(i + 1).padStart(2, '0')}</span><span class="gdd__s">${s}</span></li>`).join('')}
-            </ol>
-          </div>
-
-          <div class="panel states">
-            <div class="panel__bar"><span class="panel__label">${d.states.title}</span></div>
-            <div class="states__body">
-              <div class="states__flow">
-                ${d.states.flow.map((s, i) => `
-                  <div class="states__node">
-                    <span class="states__name">${s}</span>
-                    ${i < d.states.flow.length - 1 ? '<span class="states__arrow" aria-hidden="true">→</span>' : ''}
-                  </div>
-                  ${i === d.states.flow.length - 1 ? '<div class="states__back" aria-hidden="true">↺ в Ready</div>' : ''}
-                `).join('')}
-              </div>
-              <p class="states__note">${d.states.note}</p>
-            </div>
+            <p class="states__note">${d.states.note}</p>
           </div>
         </div>
 
-        <div class="panel symbols">
-          <div class="panel__bar"><span class="panel__label">${d.symbols.title}</span></div>
-          <table class="tbl tbl--symbols">
-            <thead><tr>${d.symbols.head.map(h => `<th>${h}</th>`).join('')}</tr></thead>
-            <tbody>
-              ${d.symbols.rows.map(r => `<tr><td class="tbl__sym">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}
-            </tbody>
-          </table>
-        </div>
-
-        <div class="decisions">
-          <h3 class="decisions__title">${d.decisions.title}</h3>
-          ${d.decisions.items.map(it => `
-            <article class="decisions__item">
-              <h4 class="decisions__t">${it.t}</h4>
-              <p class="decisions__d">${it.d}</p>
-            </article>
-          `).join('')}
-        </div>
+        <div id="docs-root"></div>
       </div>
     `;
     document.body.appendChild(sec);
+    Protocol.buildDocs(sec.querySelector('#docs-root'));
     return sec;
   }
 

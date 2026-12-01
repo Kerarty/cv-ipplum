@@ -1,9 +1,11 @@
 /* ============================================================================
-   protocol.js — секции 04 (приёмка), 05 (журнал), 06 (итог).
+   protocol.js — секции 03 (документация), 04 (приёмка), 05 (журнал), 06 (итог).
    ---------------------------------------------------------------------------
-   Все три — про одно: документ, который можно проверить. Приёмка показывает
-   тест-кейсы и один честный FAIL, журнал — проекты с артефактами, итог —
-   штамп и акт о несоответствии.
+   03 и 04 сделаны интерактивными не ради эффекта, а потому что это честнее:
+   документ показывается как читалка (выбрал раздел — видишь содержимое), а
+   трассируемость — как связь: клик по правилу подсвечивает покрывающие тесты
+   и наоборот. Связь задана один раз в данных (cases.rows[].rule), поэтому
+   матрица не может разойтись с тестами.
    ========================================================================== */
 
 const Protocol = (function () {
@@ -15,62 +17,272 @@ const Protocol = (function () {
     return e;
   }
 
-  /* ── Секция 04: приёмка ── */
+  /* ─────────────────────────────────────────────────────────────────────
+     03 · ДОКУМЕНТАЦИЯ — читалка GDD
+     ───────────────────────────────────────────────────────────────────── */
+
+  function buildDocs(container) {
+    const d = C.docs;
+    const r = d.gdd.reader;
+    const sections = r.sections;
+
+    const wrap = el('div', 'gddview');
+
+    /* ── Левая колонка: оглавление документа ── */
+    const aside = el('div', 'gddview__aside');
+    aside.appendChild(el('div', 'gddview__asidehead', `
+      <span class="gddview__docname">${d.gdd.title}</span>
+      <span class="gddview__docsub">${d.gdd.subtitle}</span>
+    `));
+
+    const nav = el('nav', 'gddview__nav');
+    nav.setAttribute('aria-label', 'Разделы документа');
+
+    const navItems = [];
+    sections.forEach((sec, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'gddnav' + (i === 0 ? ' is-on' : '');
+      b.dataset.i = String(i);
+      b.innerHTML = `
+        <span class="gddnav__n">${String(i + 1).padStart(2, '0')}</span>
+        <span class="gddnav__t">${sec.t}</span>
+        <span class="gddnav__k">${sec.kind}</span>
+      `;
+      b.setAttribute('aria-current', i === 0 ? 'true' : 'false');
+      nav.appendChild(b);
+      navItems.push(b);
+    });
+    aside.appendChild(nav);
+    wrap.appendChild(aside);
+
+    /* ── Правая колонка: страница документа ── */
+    const paper = el('div', 'gddview__paper');
+    const paperHead = el('div', 'gddpaper__head');
+    const paperBody = el('div', 'gddpaper__body');
+    const paperNote = el('div', 'gddpaper__note');
+    paper.appendChild(paperHead);
+    paper.appendChild(paperBody);
+    paper.appendChild(paperNote);
+    wrap.appendChild(paper);
+
+    /* Отрисовка выбранного раздела: полная замена содержимого.
+       Это документ, а не лента — состояние одно, поэтому перерисовка честная. */
+    function show(i) {
+      const sec = sections[i];
+
+      navItems.forEach((b, k) => {
+        const on = k === i;
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-current', on ? 'true' : 'false');
+      });
+
+      paperHead.innerHTML = `
+        <span class="gddpaper__kind">${sec.kind}</span>
+        <span class="gddpaper__of">${r.of.replace('{n}', String(i + 1))}</span>
+      `;
+
+      /* Блоки: текст, список, таблица, схема — разный вид, одна структура. */
+      const blocks = [];
+      blocks.push(`<h3 class="gddpaper__title">${sec.t}</h3>`);
+      blocks.push(`<p class="gddpaper__lead">${sec.body}</p>`);
+
+      if (sec.extra && sec.extra.length) {
+        if (sec.kind === 'таблица' || sec.kind === 'схема') {
+          blocks.push('<ul class="gddpaper__list gddpaper__list--kv">' +
+            sec.extra.map(x => `<li>${x}</li>`).join('') + '</ul>');
+        } else {
+          blocks.push('<ul class="gddpaper__list">' +
+            sec.extra.map(x => `<li>${x}</li>`).join('') + '</ul>');
+        }
+      }
+      paperBody.innerHTML = blocks.join('');
+      paperNote.textContent = sec.note;
+
+      // Плавное появление: документ «перевернули»
+      paper.classList.remove('is-flip');
+      void paper.offsetWidth;
+      paper.classList.add('is-flip');
+    }
+
+    nav.addEventListener('click', (ev) => {
+      const b = ev.target.closest('.gddnav');
+      if (!b) return;
+      show(Number(b.dataset.i));
+    });
+
+    // Клавиатура: стрелки ходят по оглавлению
+    nav.addEventListener('keydown', (ev) => {
+      if (ev.key !== 'ArrowDown' && ev.key !== 'ArrowUp') return;
+      const cur = navItems.findIndex(b => b.classList.contains('is-on'));
+      const next = ev.key === 'ArrowDown'
+        ? Math.min(navItems.length - 1, cur + 1)
+        : Math.max(0, cur - 1);
+      ev.preventDefault();
+      navItems[next].focus();
+      show(next);
+    });
+
+    container.appendChild(wrap);
+    show(0);
+
+    /* ── Таблица символов: отдельным блоком под читалкой ── */
+    const sym = el('div', 'panel symbols');
+    sym.appendChild(el('div', 'panel__bar', `
+      <span class="panel__label">${d.symbols.title}</span>
+      <span class="panel__tag">ПРИЛОЖЕНИЕ К РАЗДЕЛУ 03</span>
+    `));
+    const symBody = el('div', 'symbols__body');
+
+    // Символы показаны карточками, а не строкой таблицы: видно иерархию
+    for (const [sym_name, role, behaviour] of d.symbols.rows) {
+      const card = el('div', 'symcard');
+      card.innerHTML = `
+        <div class="symcard__glyph">${sym_name.split(' · ')[0]}</div>
+        <div class="symcard__main">
+          <div class="symcard__role">${role}</div>
+          <div class="symcard__beh">${behaviour}</div>
+        </div>
+      `;
+      symBody.appendChild(card);
+    }
+    sym.appendChild(symBody);
+    container.appendChild(sym);
+
+    /* ── Три решения: оставляем, но компактнее ── */
+    const dec = el('div', 'decisions');
+    dec.appendChild(el('h3', 'decisions__title', d.decisions.title));
+    for (const it of d.decisions.items) {
+      dec.appendChild(el('article', 'decisions__item', `
+        <h4 class="decisions__t">${it.t}</h4>
+        <p class="decisions__d">${it.d}</p>
+      `));
+    }
+    container.appendChild(dec);
+  }
+
+  /* ─────────────────────────────────────────────────────────────────────
+     04 · ПРИЁМКА — связная матрица трассируемости
+     ───────────────────────────────────────────────────────────────────── */
+
   function buildQA(container) {
     const q = C.qa;
+    const cases = q.cases.rows;
 
-    // Тест-кейсы
-    const cases = el('div', 'panel cases');
-    cases.appendChild(el('div', 'panel__bar', `
-      <span class="panel__label">${q.cases.title}</span>
-      <span class="panel__tag">${q.cases.rows.filter(r => r.status === 'pass').length}/${q.cases.rows.length} PASS</span>
-    `));
-    const casesBody = el('div', 'cases__body');
+    /* Покрытие считаем из данных: связь задана один раз в cases[].rule. */
+    const coverage = {};
+    for (const rule of q.trace.rules) coverage[rule.id] = [];
+    for (const c of cases) {
+      if (coverage[c.rule]) coverage[c.rule].push(c);
+    }
 
-    const tbl = el('table', 'tbl tbl--cases');
-    const thead = el('thead');
-    thead.innerHTML = '<tr>' + q.cases.head.map(h => `<th>${h}</th>`).join('') + '</tr>';
-    tbl.appendChild(thead);
-    const tbody = el('tbody');
-    for (const r of q.cases.rows) {
-      const tr = document.createElement('tr');
-      tr.className = 'tbl__row tbl__row--' + r.status;
-      tr.innerHTML = `
-        <td class="tbl__id">${r.id}</td>
-        <td class="tbl__check">${r.check}</td>
-        <td class="tbl__expect">${r.expect}</td>
-        <td class="tbl__status"><span class="status status--${r.status}">${r.status === 'pass' ? C.ui.pass : C.ui.fail}</span></td>
+    /* ── Верх: сводка из трёх чисел ── */
+    const passed = cases.filter(c => c.status === 'pass').length;
+    const failed = cases.length - passed;
+    const coveredRules = Object.values(coverage).filter(a => a.length > 0).length;
+
+    const summary = el('div', 'qasum');
+    summary.innerHTML = `
+      <div class="qasum__cell">
+        <span class="qasum__v">${cases.length}</span>
+        <span class="qasum__l">тест-кейсов</span>
+      </div>
+      <div class="qasum__cell">
+        <span class="qasum__v">${passed}<span class="qasum__of">/${cases.length}</span></span>
+        <span class="qasum__l">прошло</span>
+      </div>
+      <div class="qasum__cell qasum__cell--fail">
+        <span class="qasum__v">${failed}</span>
+        <span class="qasum__l">открыт</span>
+      </div>
+      <div class="qasum__cell">
+        <span class="qasum__v">${coveredRules}<span class="qasum__of">/${q.trace.rules.length}</span></span>
+        <span class="qasum__l">правил покрыто</span>
+      </div>
+    `;
+    container.appendChild(summary);
+
+    /* ── Главный блок: два столбца, связанные подсветкой ── */
+    const board = el('div', 'qaboard');
+
+    /* Правая часть: правила. Левая: тесты. Связь — data-rule. */
+    const testsCol = el('div', 'qaboard__col qaboard__col--tests');
+    testsCol.appendChild(el('div', 'qaboard__head', 'ТЕСТ-КЕЙСЫ'));
+
+    const testEls = [];
+    for (const c of cases) {
+      const node = document.createElement('button');
+      node.type = 'button';
+      node.className = 'qatest qatest--' + c.status;
+      node.dataset.id = c.id;
+      node.dataset.rule = c.rule;
+      node.innerHTML = `
+        <span class="qatest__id">${c.id}</span>
+        <span class="qatest__check">${c.check}</span>
+        <span class="qatest__status">${c.status === 'pass' ? C.ui.pass : C.ui.fail}</span>
       `;
-      tbody.appendChild(tr);
+      testsCol.appendChild(node);
+      testEls.push(node);
     }
-    tbl.appendChild(tbody);
-    casesBody.appendChild(tbl);
-    casesBody.appendChild(el('p', 'cases__note', q.cases.failNote));
-    cases.appendChild(casesBody);
-    container.appendChild(cases);
+    board.appendChild(testsCol);
 
-    // Матрица трассируемости + баг-репорт в две колонки
-    const two = el('div', 'grid-2');
+    /* Колонка правил */
+    const rulesCol = el('div', 'qaboard__col qaboard__col--rules');
+    rulesCol.appendChild(el('div', 'qaboard__head', q.trace.title));
+    rulesCol.appendChild(el('div', 'qaboard__hint', q.trace.hint));
 
-    const trace = el('div', 'panel trace');
-    trace.appendChild(el('div', 'panel__bar', `<span class="panel__label">${q.trace.title}</span>`));
-    const traceBody = el('div', 'trace__body');
-    const tt = el('table', 'tbl tbl--trace');
-    tt.innerHTML = '<thead><tr>' + q.trace.head.map(h => `<th>${h}</th>`).join('') + '</tr></thead>';
-    const ttb = el('tbody');
-    for (const [rule, covered] of q.trace.rows) {
-      const tr = document.createElement('tr');
-      const fail = /FAIL/.test(covered);
-      tr.className = 'tbl__row' + (fail ? ' tbl__row--fail' : '');
-      tr.innerHTML = `<td>${rule}</td><td class="tbl__num">${covered}</td>`;
-      ttb.appendChild(tr);
+    const ruleEls = [];
+    for (const rule of q.trace.rules) {
+      const list = coverage[rule.id] || [];
+      const node = document.createElement('button');
+      node.type = 'button';
+      node.className = 'qarule' + (list.length === 0 ? ' qarule--empty' : '');
+      node.dataset.rule = rule.id;
+
+      const hasFail = list.some(c => c.status === 'fail');
+      if (hasFail) node.classList.add('qarule--hasfail');
+
+      node.innerHTML = `
+        <span class="qarule__label">${rule.label}</span>
+        <span class="qarule__cov">${list.length ? list.map(c => c.id.replace('TC-', '')).join(' · ') : q.trace.uncovered}</span>
+      `;
+      rulesCol.appendChild(node);
+      ruleEls.push(node);
     }
-    tt.appendChild(ttb);
-    traceBody.appendChild(tt);
-    traceBody.appendChild(el('p', 'trace__note', q.trace.note));
-    trace.appendChild(traceBody);
-    two.appendChild(trace);
+    board.appendChild(rulesCol);
+    container.appendChild(board);
 
+    /* ── Логика подсветки: одно наведение связывает обе колонки ── */
+    function highlight(ruleId) {
+      for (const t of testEls) {
+        t.classList.toggle('is-dim', !!ruleId && t.dataset.rule !== ruleId);
+        t.classList.toggle('is-hit', !!ruleId && t.dataset.rule === ruleId);
+      }
+      for (const r of ruleEls) {
+        r.classList.toggle('is-dim', !!ruleId && r.dataset.rule !== ruleId);
+        r.classList.toggle('is-hit', !!ruleId && r.dataset.rule === ruleId);
+      }
+    }
+
+    for (const t of testEls) {
+      const on = () => highlight(t.dataset.rule);
+      const off = () => highlight(null);
+      t.addEventListener('mouseenter', on);
+      t.addEventListener('focus', on);
+      t.addEventListener('mouseleave', off);
+      t.addEventListener('blur', off);
+    }
+    for (const r of ruleEls) {
+      const id = r.dataset.rule;
+      const on = () => highlight(id);
+      const off = () => highlight(null);
+      r.addEventListener('mouseenter', on);
+      r.addEventListener('focus', on);
+      r.addEventListener('mouseleave', off);
+      r.addEventListener('blur', off);
+    }
+
+    /* ── Баг-репорт: отдельная карточка «дефекта» ── */
     const bug = el('div', 'panel bug');
     bug.appendChild(el('div', 'panel__bar', `
       <span class="panel__label">${q.bug.title}</span>
@@ -82,17 +294,19 @@ const Protocol = (function () {
         `<span class="bug__k">${k}</span><span class="bug__v">${v}</span>`));
     }
     bug.appendChild(bugBody);
-    two.appendChild(bug);
+    container.appendChild(bug);
 
-    container.appendChild(two);
-    container.appendChild(el('p', 'qa__note', q.note));
+    container.appendChild(el('p', 'qa__note', q.cases.failNote));
+    container.appendChild(el('p', 'qa__note qa__note--dim', q.note));
   }
 
-  /* ── Секция 05: журнал ── */
+  /* ─────────────────────────────────────────────────────────────────────
+     05 · ЖУРНАЛ
+     ───────────────────────────────────────────────────────────────────── */
+
   function buildLog(container) {
     const l = C.log;
 
-    // Фильтр
     const filters = el('div', 'filters');
     filters.setAttribute('role', 'group');
     filters.setAttribute('aria-label', 'Фильтр журнала по типу');
@@ -105,7 +319,6 @@ const Protocol = (function () {
     }
     container.appendChild(filters);
 
-    // Таблица журнала
     const wrap = el('div', 'panel logtbl');
     wrap.appendChild(el('div', 'panel__bar', `
       <span class="panel__label">ЗАПИСИ ПРОЕКТОВ</span>
@@ -158,11 +371,13 @@ const Protocol = (function () {
     });
   }
 
-  /* ── Секция 06: итог ── */
+  /* ─────────────────────────────────────────────────────────────────────
+     06 · ИТОГ
+     ───────────────────────────────────────────────────────────────────── */
+
   function buildProtocol(container) {
     const p = C.protocol;
 
-    // Штамп + заключение
     const verdict = el('div', 'panel verdictblock');
     const vb = el('div', 'verdictblock__body');
 
@@ -180,7 +395,6 @@ const Protocol = (function () {
     verdict.appendChild(vb);
     container.appendChild(verdict);
 
-    // Чек-лист + 90 дней в две колонки
     const two = el('div', 'grid-2');
 
     const check = el('div', 'panel check');
@@ -210,7 +424,6 @@ const Protocol = (function () {
 
     container.appendChild(two);
 
-    // Акт о несоответствии — на бумаге
     const nc = el('section', 'nc');
     nc.setAttribute('aria-labelledby', 'nc-title');
     nc.innerHTML = `
@@ -235,7 +448,6 @@ const Protocol = (function () {
     nc.appendChild(ncTbl);
     container.appendChild(nc);
 
-    // Контакты
     const contact = el('div', 'panel contact');
     contact.appendChild(el('div', 'panel__bar', `<span class="panel__label">${p.contact.title}</span>`));
     const cb = el('div', 'contact__body');
@@ -271,7 +483,7 @@ const Protocol = (function () {
     container.appendChild(contact);
   }
 
-  return { buildQA, buildLog, buildProtocol };
+  return { buildDocs, buildQA, buildLog, buildProtocol };
 })();
 
 window.Protocol = Protocol;

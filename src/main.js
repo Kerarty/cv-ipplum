@@ -212,56 +212,27 @@
         </header>
         <p class="lead">${d.lead}</p>
 
-        <div class="docs">
-          <div class="panel gdd">
-            <div class="panel__bar">
-              <span class="panel__label">${d.gdd.title}</span>
-              <span class="panel__tag">${d.gdd.subtitle}</span>
+        <div class="panel states">
+          <div class="panel__bar"><span class="panel__label">${d.states.title}</span></div>
+          <div class="states__body">
+            <div class="states__flow">
+              ${d.states.flow.map((s, i) => `
+                <div class="states__node">
+                  <span class="states__name">${s}</span>
+                  ${i < d.states.flow.length - 1 ? '<span class="states__arrow" aria-hidden="true">→</span>' : ''}
+                </div>
+                ${i === d.states.flow.length - 1 ? '<div class="states__back" aria-hidden="true">↺ в Ready</div>' : ''}
+              `).join('')}
             </div>
-            <ol class="gdd__list">
-              ${d.gdd.sections.map((s, i) => `<li class="gdd__item"><span class="gdd__n">${String(i + 1).padStart(2, '0')}</span><span class="gdd__s">${s}</span></li>`).join('')}
-            </ol>
-          </div>
-
-          <div class="panel states">
-            <div class="panel__bar"><span class="panel__label">${d.states.title}</span></div>
-            <div class="states__body">
-              <div class="states__flow">
-                ${d.states.flow.map((s, i) => `
-                  <div class="states__node">
-                    <span class="states__name">${s}</span>
-                    ${i < d.states.flow.length - 1 ? '<span class="states__arrow" aria-hidden="true">→</span>' : ''}
-                  </div>
-                  ${i === d.states.flow.length - 1 ? '<div class="states__back" aria-hidden="true">↺ в Ready</div>' : ''}
-                `).join('')}
-              </div>
-              <p class="states__note">${d.states.note}</p>
-            </div>
+            <p class="states__note">${d.states.note}</p>
           </div>
         </div>
 
-        <div class="panel symbols">
-          <div class="panel__bar"><span class="panel__label">${d.symbols.title}</span></div>
-          <table class="tbl tbl--symbols">
-            <thead><tr>${d.symbols.head.map(h => `<th>${h}</th>`).join('')}</tr></thead>
-            <tbody>
-              ${d.symbols.rows.map(r => `<tr><td class="tbl__sym">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}
-            </tbody>
-          </table>
-        </div>
-
-        <div class="decisions">
-          <h3 class="decisions__title">${d.decisions.title}</h3>
-          ${d.decisions.items.map(it => `
-            <article class="decisions__item">
-              <h4 class="decisions__t">${it.t}</h4>
-              <p class="decisions__d">${it.d}</p>
-            </article>
-          `).join('')}
-        </div>
+        <div id="docs-root"></div>
       </div>
     `;
     document.body.appendChild(sec);
+    Protocol.buildDocs(sec.querySelector('#docs-root'));
     return sec;
   }
 

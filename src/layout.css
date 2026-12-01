@@ -302,7 +302,9 @@
   min-height: 100vh;
   display: flex;
   align-items: center;
-  padding-top: clamp(3.8rem, 5vh, 4.4rem);
+  /* 64px — фактическая высота фиксированной шапки, плюс зазор.
+     Через vh нельзя: 5vh на 844px даёт 42px и подпись уезжает под шапку. */
+  padding-top: calc(64px + clamp(1rem, 2.4vh, 1.8rem));
   padding-bottom: clamp(0.5rem, 1.4vh, 1rem);
 }
 
@@ -354,8 +356,8 @@
 
 .hero__sub {
   margin: 0 0 clamp(0.7rem, 1.6vh, 1.1rem);
-  max-width: 82ch;
-  font-size: clamp(0.86rem, 1.05vw, 0.96rem);
+  max-width: 84ch;
+  font-size: clamp(0.84rem, 1vw, 0.94rem);
   color: var(--text-2);
   line-height: 1.55;
 }
@@ -378,8 +380,8 @@
   /* Высота от окна: заголовок + лид + кнопки занимают верх, сцене —
      остаток. 360px минимум: ниже канвас теряет читаемость (карты и подписи
      сжимаются общим масштабом). */
-  height: clamp(340px, calc(100vh - 27rem), 460px);
-  min-height: 340px;
+  height: clamp(320px, calc(100vh - 29rem), 440px);
+  min-height: 320px;
 }
 
 .stage__feed {
@@ -1385,6 +1387,485 @@
 
 .bug__v { color: var(--text-2); line-height: 1.45; }
 
+
+/* ─────────────────────────────────────────────────────────────────────────
+   03 · ЧИТАЛКА GDD
+   ───────────────────────────────────────────────────────────────────────── */
+
+.gddview {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.45fr);
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  margin-bottom: clamp(0.9rem, 2vw, 1.3rem);
+  /* Фиксированная высота: обе колонки соразмерны, обе прокручиваются внутри.
+     Иначе оглавление из 12 пунктов выше листа и они разъезжаются. */
+  height: clamp(360px, 46vh, 440px);
+}
+
+/* Оглавление */
+.gddview__aside {
+  background: var(--ink);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.gddview__asidehead {
+  padding: 0.7rem 0.9rem;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.gddview__docname {
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+.gddview__docsub {
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  color: var(--text-4);
+  letter-spacing: 0.02em;
+}
+
+.gddview__nav {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-2) transparent;
+  flex: 1;
+  min-height: 0;
+}
+
+.gddnav {
+  display: grid;
+  grid-template-columns: 1.9rem minmax(0, 1fr) auto;
+  gap: 0.5rem;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  text-align: left;
+  padding: 0.5rem 0.9rem;
+  background: transparent;
+  border: none;
+  border-left: 2px solid transparent;
+  cursor: pointer;
+  color: var(--text-3);
+  transition: background var(--fast) var(--ease),
+              color var(--fast) var(--ease),
+              border-color var(--fast) var(--ease);
+}
+
+.gddnav:hover { background: var(--ink-2); color: var(--text-2); }
+
+.gddnav.is-on {
+  background: var(--ink-3);
+  border-left-color: var(--seal);
+  color: var(--text);
+}
+
+.gddnav__n {
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  color: var(--text-4);
+  font-variant-numeric: tabular-nums;
+}
+
+.gddnav.is-on .gddnav__n { color: var(--seal-text); }
+
+.gddnav__t {
+  font-size: var(--t-small);
+  line-height: 1.35;
+}
+
+.gddnav__k {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.06em;
+  color: var(--text-4);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Страница документа */
+.gddview__paper {
+  background: var(--paper);
+  color: var(--paper-text);
+  padding: clamp(1rem, 2.4vw, 1.7rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-width: 0;
+  position: relative;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--paper-line-2) transparent;
+}
+
+.gddview__paper::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border: 1px solid var(--paper-line);
+  pointer-events: none;
+}
+
+.gddpaper__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--paper-line-2);
+  margin-bottom: 0.9rem;
+}
+
+.gddpaper__kind {
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--seal);
+}
+
+.gddpaper__of {
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  color: var(--paper-text-3);
+}
+
+.gddpaper__body { flex: 1; }
+.gddpaper__body.is-flip { animation: paperflip 260ms var(--ease) both; }
+
+.gddview__paper.is-flip { animation: paperflip 240ms var(--ease) both; }
+
+@keyframes paperflip {
+  from { opacity: 0.35; transform: translateY(3px); }
+  to { opacity: 1; transform: none; }
+}
+
+.gddpaper__title {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 2vw, 1.5rem);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  line-height: 1.1;
+  color: var(--paper-text);
+}
+
+.gddpaper__lead {
+  margin: 0 0 0.9rem;
+  font-size: var(--t-small);
+  line-height: 1.6;
+  color: var(--paper-text-2);
+}
+
+.gddpaper__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.gddpaper__list li {
+  position: relative;
+  padding-left: 1rem;
+  font-size: var(--t-micro);
+  line-height: 1.5;
+  color: var(--paper-text-2);
+}
+
+.gddpaper__list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.5em;
+  width: 5px;
+  height: 1px;
+  background: var(--seal);
+}
+
+.gddpaper__list--kv { border-top: 1px solid var(--paper-line); }
+
+.gddpaper__list--kv li {
+  padding: 0.32rem 0 0.32rem 1rem;
+  border-bottom: 1px solid var(--paper-line);
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+}
+.gddpaper__list--kv li:last-child { border-bottom: none; }
+
+.gddpaper__note {
+  margin-top: 0.9rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--paper-line-2);
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  line-height: 1.5;
+  color: var(--paper-text-3);
+  font-style: italic;
+}
+
+/* ── Приложение: символы карточками ── */
+
+.symbols { margin-bottom: clamp(0.9rem, 2vw, 1.3rem); }
+
+.symbols__body {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1px;
+  background: var(--line);
+}
+
+.symcard {
+  background: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.7rem 0.9rem;
+  transition: background var(--fast) var(--ease);
+}
+
+.symcard:hover { background: var(--ink-2); }
+
+.symcard__glyph {
+  flex-shrink: 0;
+  min-width: 2.4rem;
+  height: 2.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line-2);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  color: var(--text);
+  background: var(--ink-3);
+}
+
+.symcard__main { min-width: 0; }
+
+.symcard__role {
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-2);
+  margin-bottom: 0.1rem;
+}
+
+.symcard__beh {
+  font-size: var(--t-micro);
+  line-height: 1.45;
+  color: var(--text-3);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   04 · ПРИЁМКА
+   ───────────────────────────────────────────────────────────────────────── */
+
+.qasum {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  margin-bottom: clamp(0.9rem, 2vw, 1.3rem);
+}
+
+.qasum__cell {
+  background: var(--ink);
+  padding: 0.75rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.qasum__cell--fail .qasum__v { color: var(--seal-text); }
+
+.qasum__v {
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 2.4vw, 1.9rem);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.qasum__of {
+  font-size: 0.55em;
+  color: var(--text-4);
+  margin-left: 0.1em;
+  font-family: var(--font-mono);
+}
+
+.qasum__l {
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.qaboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  margin-bottom: clamp(0.9rem, 2vw, 1.3rem);
+}
+
+.qaboard__col {
+  background: var(--ink);
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 0.4rem;
+  min-width: 0;
+}
+
+.qaboard__head {
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-2);
+  padding: 0.6rem 0.9rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--ink-2);
+}
+
+.qaboard__hint {
+  font-size: var(--t-micro);
+  line-height: 1.45;
+  color: var(--text-4);
+  padding: 0.5rem 0.9rem 0.3rem;
+}
+
+.qatest {
+  display: grid;
+  grid-template-columns: 3.4rem minmax(0, 1fr) auto;
+  gap: 0.6rem;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  text-align: left;
+  padding: 0.45rem 0.9rem;
+  background: transparent;
+  border: none;
+  border-left: 2px solid transparent;
+  cursor: pointer;
+  color: var(--text-2);
+  transition: background var(--fast) var(--ease),
+              opacity var(--fast) var(--ease),
+              border-color var(--fast) var(--ease);
+}
+
+.qatest:hover { background: var(--ink-2); }
+
+.qatest.is-hit {
+  background: var(--ink-3);
+  border-left-color: var(--text);
+}
+
+.qatest.is-dim { opacity: 0.28; }
+
+.qatest--fail { border-left-color: var(--seal-line); }
+.qatest--fail.is-hit { background: var(--seal-ink); border-left-color: var(--seal); }
+
+.qatest__id {
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  color: var(--text-4);
+  letter-spacing: 0.04em;
+}
+
+.qatest--fail .qatest__id { color: var(--seal-text); }
+
+.qatest__check {
+  font-size: var(--t-micro);
+  line-height: 1.4;
+}
+
+.qatest__status {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+.qatest--fail .qatest__status { color: var(--seal-text); }
+
+.qarule {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 44px;
+  text-align: left;
+  padding: 0.45rem 0.9rem;
+  background: transparent;
+  border: none;
+  border-left: 2px solid transparent;
+  cursor: pointer;
+  transition: background var(--fast) var(--ease),
+              opacity var(--fast) var(--ease),
+              border-color var(--fast) var(--ease);
+}
+
+.qarule:hover { background: var(--ink-2); }
+
+.qarule.is-hit {
+  background: var(--ink-3);
+  border-left-color: var(--text);
+}
+
+.qarule.is-dim { opacity: 0.28; }
+
+.qarule--hasfail.is-hit {
+  background: var(--seal-ink);
+  border-left-color: var(--seal);
+}
+
+.qarule__label {
+  font-size: var(--t-micro);
+  line-height: 1.4;
+  color: var(--text-2);
+}
+
+.qarule.is-hit .qarule__label { color: var(--text); }
+
+.qarule__cov {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.06em;
+  color: var(--text-4);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.qarule--hasfail .qarule__cov { color: var(--seal-text); }
+.qarule--empty .qarule__cov { color: var(--text-4); }
+
+.bug { margin-bottom: clamp(0.9rem, 2vw, 1.3rem); }
+
+.qa__note--dim { color: var(--text-4); }
+
+
 /* ─────────────────────────────────────────────────────────────────────────
    СЕКЦИЯ 05: журнал проектов
    ───────────────────────────────────────────────────────────────────────── */
@@ -1785,6 +2266,18 @@
 }
 
 @media (max-width: 900px) {
+  /* Читалка и доска приёмки: одна колонка, без внутренней прокрутки */
+  .gddview {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+  .gddview__aside { border-bottom: 1px solid var(--line); }
+  .gddview__nav { max-height: none; overflow: visible; }
+  .gddview__paper { overflow: visible; min-height: 0; }
+  .qaboard { grid-template-columns: minmax(0, 1fr); }
+  .qasum { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .symbols__body { grid-template-columns: minmax(0, 1fr); }
+
   .top__nav { display: none; }
   .top__menu { display: inline-flex; }
   .stage { grid-template-columns: minmax(0, 1fr); }
@@ -1821,6 +2314,11 @@
 }
 
 @media (max-width: 480px) {
+  .gddnav { grid-template-columns: 1.6rem minmax(0, 1fr); }
+  .gddnav__k { display: none; }
+  .qatest { grid-template-columns: 2.9rem minmax(0, 1fr); }
+  .qatest__status { display: none; }
+  .qarule { flex-direction: column; align-items: flex-start; gap: 0.15rem; }
   .stats { grid-template-columns: minmax(0, 2fr); }
   .entry { grid-template-columns: minmax(0, 1fr) 5rem; }
   .entry__time { grid-column: 1; }

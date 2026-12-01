@@ -1,0 +1,167 @@
+/* ============================================================================
+   tokens.css — единственное место, где живёт цвет.
+   ---------------------------------------------------------------------------
+   Палитра взята с ipplum.by: монохром #0a0a0a грунт / #f5f5f5 бумага,
+   hairline-рамки, угловые засечки. Единственный цвет — красный #C8102E,
+   как на штампе и в бумажном протоколе. Больше цветов нет: всё остальное —
+   оттенки серого и прозрачности.
+
+   Гейт сборки падает, если литеральный hex появится вне этого файла.
+   ========================================================================== */
+
+:root {
+  /* ── грунт и бумага ── */
+  --ink:            #0a0a0a;  /* тёмный грунт, фон страницы */
+  --ink-2:          #1a1a1a;  /* приподнятая плоскость, панель */
+  --ink-3:          #242424;  /* вторая ступень панели */
+  --paper:          #f5f5f5;  /* светлая бумага: протокол, акт */
+  --paper-2:        #e8e8e8;  /* вторая ступень бумаги */
+  --paper-edge:     #d4d4d4;  /* край листа, тень сгиба */
+
+  /* ── текст ── */
+  /* Контраст проверен аудитом: на грунте #0a0a0a минимум 4.5:1 держат
+     значения с #9a9a9a и светлее. text-3 был #7a7a7a и давал 4.05 на
+     панели #1a1a1a — поднят до #a8a8a8 (7.4:1). */
+  --text:           #f5f5f5;  /* основной текст на грунте */
+  --text-2:         #c4c4c4;  /* вторичный, 10.9:1 */
+  --text-3:         #a8a8a8;  /* метаданные, подписи, 7.4:1 */
+  --text-4:         #8c8c8c;  /* самый тихий, но всё ещё ≥5:1 */
+
+  --paper-text:     #0a0a0a;  /* текст на бумаге */
+  --paper-text-2:   #4a4a4a;
+  --paper-text-3:   #6e6e6e;
+
+  /* ── линии ── */
+  --line:           rgba(255, 255, 255, 0.14);  /* hairline на грунте */
+  --line-2:         rgba(255, 255, 255, 0.26);  /* усиленная линия */
+  --line-strong:    rgba(255, 255, 255, 0.55);
+  --paper-line:     rgba(10, 10, 10, 0.18);
+  --paper-line-2:   rgba(10, 10, 10, 0.45);
+
+  /* ── единственный цвет ── */
+  --seal:           #c8102e;  /* штамп, FAIL, несоответствие, REC */
+  /* Тот же красный, но светлее — для мелкого текста на тёмном: #c8102e даёт
+     3.37:1 и не проходит AA, а роль «это FAIL» важнее оттенка. */
+  --seal-text:      #ff6070;
+  --seal-ink:       rgba(200, 16, 46, 0.12);
+  --seal-line:      rgba(200, 16, 46, 0.55);
+
+  /* ── статусы протокола (только текстом и формой, не цветом) ── */
+  --pass:           #f5f5f5;  /* PASS рисуется галочкой, не зелёным */
+  --fail:           #c8102e;
+
+  /* ── типографика ── */
+  --font-display:   'Protocol Display', 'Arial Narrow', 'Helvetica Neue', sans-serif;
+  --font-text:      'Protocol Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-mono:      'Protocol Mono', 'Consolas', 'Courier New', monospace;
+
+  /* ── размеры: один масштаб, три ступени ── */
+  --t-mega:   clamp(2.4rem, 4.6vw, 4.1rem);    /* титул */
+  --t-h2:     clamp(1.5rem, 3.4vw, 2.5rem);    /* заголовок секции */
+  --t-h3:     clamp(1.05rem, 1.9vw, 1.35rem);  /* подзаголовок */
+  --t-lead:   clamp(1rem, 1.5vw, 1.15rem);     /* лид-абзац */
+  --t-body:   0.95rem;
+  --t-small:  0.82rem;
+  --t-micro:  0.7rem;
+
+  /* ── сетка ── */
+  --wrap:     1240px;   /* ширина контентной колонки */
+  --gutter:   clamp(1rem, 3.2vw, 2.5rem);
+  --gap:      clamp(0.9rem, 1.8vw, 1.5rem);
+
+  /* ── ритм ── */
+  --sec-pad:  clamp(3.5rem, 7vw, 7rem);  /* вертикальный отступ секции */
+  --radius:   0;      /* углы всегда прямые: это документ, а не карточки */
+
+  /* ── движение ── */
+  --ease:     cubic-bezier(0.22, 0.61, 0.36, 1);
+  --fast:     140ms;
+  --mid:      260ms;
+  --slow:     520ms;
+}
+
+/* Сброс и база */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background: var(--ink);
+  color: var(--text);
+  font-family: var(--font-text);
+  font-size: var(--t-body);
+  line-height: 1.58;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+  scroll-padding-top: 4.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+body {
+  margin: 0;
+  /* Тонкая сетка поля — «миллиметровка» подложки. Не декор: по ней
+     выравниваются панели, и она читается как технический бланк.
+     Прозрачность намеренно низкая: сетка должна угадываться, не спорить. */
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 96px 96px;
+  background-position: center top;
+  background-attachment: fixed;
+}
+
+@media (max-width: 700px) {
+  body { background-size: 64px 64px; }
+}
+
+/* Доступность: skip-link, фокус, скрытый текст */
+.skip {
+  position: absolute;
+  left: var(--gutter);
+  top: -100px;
+  z-index: 100;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  background: var(--paper);
+  color: var(--paper-text);
+  font-family: var(--font-mono);
+  font-size: var(--t-small);
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  transition: top var(--fast) var(--ease);
+}
+.skip:focus { top: 0.75rem; }
+
+:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: 3px;
+}
+:focus:not(:focus-visible) { outline: none; }
+
+.sr {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Печать: единственный документ, без навигации и интерактива */
+@media print {
+  html { background: var(--paper); color: var(--paper-text); }
+  body { background: none; }
+  .no-print { display: none !important; }
+  .print-only { display: block !important; }
+}
+.print-only { display: none; }

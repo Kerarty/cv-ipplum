@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Кукар Ярослав — резюме · IPPLUM</title>
+<style>
+/* ============================================================================
+   Печатное резюме. Одна страница A4. Собирается в PDF headless-браузером.
+   Это не «версия страницы», а отдельный документ: у бумаги своя типографика —
+   меньше кегль, плотнее интерлиньяж, ни одной анимации.
+   ========================================================================== */
+
+/*{{FONTS_CSS}}*/
+
+@page { size: A4; margin: 0; }
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #ffffff;
+  color: #0a0a0a;
+  font-family: 'Protocol Sans', 'Segoe UI', sans-serif;
+  font-size: 8.2pt;
+  line-height: 1.42;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.page {
+  width: 210mm;
+  height: 297mm;
+  overflow: hidden;
+  padding: 8mm 11mm 4mm;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Шапка ── */
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8mm;
+  padding-bottom: 3mm;
+  border-bottom: 1px solid #0a0a0a;
+}
+
+.head__name {
+  font-family: 'Protocol Display', sans-serif;
+  font-size: 21pt;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  margin: 0 0 1.5mm;
+}
+
+.head__role {
+  font-family: 'Protocol Mono', monospace;
+  font-size: 7.4pt;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #4a4a4a;
+}
+
+.head__case {
+  text-align: right;
+  font-family: 'Protocol Mono', monospace;
+  font-size: 6.6pt;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #6e6e6e;
+  line-height: 1.6;
+}
+
+.head__case b { display: block; color: #0a0a0a; font-weight: 400; letter-spacing: 0.16em; }
+
+/* ── Контактная строка ── */
+.contacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 4mm;
+  padding: 2.4mm 0;
+  border-bottom: 1px solid #d4d4d4;
+  font-family: 'Protocol Mono', monospace;
+  font-size: 6.8pt;
+  color: #2a2a2a;
+}
+.contacts span { white-space: nowrap; }
+.contacts b { font-weight: 400; color: #6e6e6e; letter-spacing: 0.08em; }
+
+/* ── Колонки ── */
+.body { display: flex; gap: 6mm; flex: 1; padding-top: 2.8mm; }
+.col-main { flex: 1 1 62%; min-width: 0; }
+.col-side { flex: 0 0 34%; min-width: 0; border-left: 1px solid #d4d4d4; padding-left: 6mm; }
+
+/* ── Секции ── */
+.sec { margin-bottom: 2.8mm; }
+.sec:last-child { margin-bottom: 0; }
+
+.sec__t {
+  font-family: 'Protocol Mono', monospace;
+  font-size: 6.4pt;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #0a0a0a;
+  margin: 0 0 1.2mm;
+  padding-bottom: 0.8mm;
+  border-bottom: 1px solid #0a0a0a;
+  display: flex;
+  justify-content: space-between;
+  gap: 3mm;
+}
+.sec__t span { color: #8a8a8a; }
+
+.lead {
+  margin: 0 0 2.4mm;
+  font-size: 8.4pt;
+  line-height: 1.45;
+  color: #1a1a1a;
+}
+
+/* ── Опыт / проекты ── */
+.job { margin-bottom: 1.9mm; }
+.job:last-child { margin-bottom: 0; }
+
+.job__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 3mm;
+  margin-bottom: 0.6mm;
+}
+
+.job__title { font-weight: 600; font-size: 8.6pt; color: #0a0a0a; }
+.job__when {
+  font-family: 'Protocol Mono', monospace;
+  font-size: 6.4pt;
+  color: #6e6e6e;
+  white-space: nowrap;
+  letter-spacing: 0.06em;
+}
+.job__sub {
+  font-family: 'Protocol Mono', monospace;
+  font-size: 6.8pt;
+  color: #4a4a4a;
+  margin-bottom: 0.8mm;
+  letter-spacing: 0.03em;
+}
+
+.job ul { margin: 0; padding-left: 3.4mm; }
+.job li { margin-bottom: 0.5mm; font-size: 7.8pt; line-height: 1.4; }
+.job li::marker { color: #8a8a8a; }
+
+/* ── Три роли ── */
+.trio {
+  display: flex;
+  gap: 0;
+  border: 1px solid #0a0a0a;
+  margin-bottom: 3mm;
+}
+.trio__cell {
+  flex: 1;
+  padding: 2mm 2.4mm;
+  border-right: 1px solid #d4d4d4;
+}
+.trio__cell:last-child { border-right: none; }
+.trio__no {
+  font-family: 'Protocol Mono', monospace;
+  font-size: 6pt;
+  color: #c8102e;
+  letter-spacing: 0.14em;
+  margin-bottom: 0.6mm;
+}
+.trio__role {
+  font-family: 'Protocol Display', sans-serif;
+  font-size: 9pt;
+  font-weight: 600;
+  text-transform: uppercase;
+  line-height: 1.1;
+  margin-bottom: 0.7mm;
+}
+.trio__d { font-size: 6.9pt; line-height: 1.4; color: #3a3a3a; }
+
+/* ── Навыки ── */
+.skill-g { margin-bottom: 2mm; }
+.skill-g:last-child { margin-bottom: 0; }
+.skill-g__t {
+  font-size: 7.4pt;
+  font-weight: 600;
+  margin-bottom: 0.8mm;
+  color: #0a0a0a;
+}
+.skill-g ul { margin: 0; padding: 0; list-style: none; }
+.skill-g li {
+  font-size: 7.2pt;
+  line-height: 1.38;
+  color: #2a2a2a;
+  padding-left: 2.6mm;
+  position: relative;
+  margin-bottom: 0.3mm;
+}
+.skill-g li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 1.4mm;
+  width: 1.6mm;
+  height: 0.3mm;
+  background: #8a8a8a;
+}
+
+/* ── Таблица модели ── */
+.model { border: 1px solid #d4d4d4; padding: 1.8mm 2.2mm; margin-bottom: 2.4mm; }
+.model__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 2mm;
+  font-family: 'Protocol Mono', monospace;
+  font-size: 6.6pt;
+  padding: 0.5mm 0;
+  border-bottom: 1px solid #ededed;
+}
+.model__row:last-child { border-bottom: none; }
+.model__k { color: #6e6e6e; letter-spacing: 0.06em; }
+.model__v { color: #0a0a0a; text-align: right; }
+
+/* ── Цифры модели ── */
+.nums { display: flex; gap: 0; border: 1px solid #0a0a0a; margin-bottom: 2.4mm; }
+.num { flex: 1; padding: 1.8mm 2mm; border-right: 1px solid #d4d4d4; }
+.num:last-child { border-right: none; }
+.num__v {
+  font-family: 'Protocol Mono', monospace;
+  font-size: 10.5pt;
+  line-height: 1;
+  margin-bottom: 0.6mm;
+  font-variant-numeric: tabular-nums;
+}
+.num__l {
+  font-family: 'Protocol Mono', monospace;
+  font-size: 5.8pt;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6e6e6e;
+}
+
+/* ── Образование ── */
+.edu__place { font-weight: 600; font-size: 8pt; margin-bottom: 0.4mm; }
+.edu__prog { font-size: 7.2pt; color: #2a2a2a; line-height: 1.35; margin-bottom: 1mm; }
+.edu__meta {
+  font-family: 'Protocol Mono', monospace;
+  font-size: 6.4pt;
+  color: #6e6e6e;
+  letter-spacing: 0.06em;
+}
+
+/* ── Пробелы ── */
+.gap { border: 1px solid #c8102e; padding: 1.8mm 2.2mm; margin-bottom: 2.4mm; }
+.gap__t {
+  font-family: 'Protocol Mono', monospace;
+  font-size: 6.2pt;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #c8102e;
+  margin-bottom: 1.2mm;
+}
+.gap__item { font-size: 6.9pt; line-height: 1.4; margin-bottom: 0.8mm; color: #2a2a2a; }
+.gap__item:last-child { margin-bottom: 0; }
+.gap__item b { color: #0a0a0a; font-weight: 600; }
+
+/* ── Подвал ── */
+.foot {
+  margin-top: auto;
+  padding-top: 1.8mm;
+  border-top: 1px solid #0a0a0a;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4mm;
+  font-family: 'Protocol Mono', monospace;
+  font-size: 6.2pt;
+  letter-spacing: 0.08em;
+  color: #6e6e6e;
+}
+.foot__stamp {
+  font-family: 'Protocol Display', sans-serif;
+  font-size: 8pt;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #c8102e;
+  border: 1.5px solid #c8102e;
+  padding: 0.8mm 2mm;
+  transform: rotate(-2deg);
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="head">
+    <div>
+      <h1 class="head__name">Кукар Ярослав</h1>
+      <div class="head__role">Геймдизайнер · тестировщик · аналитик</div>
+    </div>
+    <div class="head__case">
+      <b>ДЕЛО К-2026/07</b>
+      Протокол испытаний<br>
+      IPPLUM LLC · Минск
+    </div>
+  </header>
+
+  <div class="contacts">
+    <span><b>TEL</b> +375 44 783-84-89</span>
+    <span><b>MAIL</b> kukar.yar@gmail.com</span>
+    <span><b>TG</b> @Kerarty</span>
+    <span><b>GH</b> github.com/Kerarty</span>
+    <span><b>WEB</b> kerarty.github.io/cv-ipplum</span>
+  </div>
+
+  <div class="body">
+    <div class="col-main">
+
+      <section class="sec">
+        <h2 class="sec__t">О себе <span>01</span></h2>
+        <p class="lead">Студент 4 курса БГУИР, «Информационные системы и технологии в игровой индустрии», выпуск 2027. Проектирую механику, пишу под неё тест и считаю результат — три роли как один производственный цикл. Коммерческого опыта в iGaming пока нет; это названо в разделе пробелов, а не спрятано.</p>
+      </section>
+
+      <section class="sec">
+        <h2 class="sec__t">Три роли, один цикл <span>МЕТОД</span></h2>
+        <div class="trio">
+          <div class="trio__cell">
+            <div class="trio__no">01</div>
+            <div class="trio__role">Дизайн</div>
+            <div class="trio__d">Правила, состояния, таблица наград, пограничные случаи. Документ под передачу в код.</div>
+          </div>
+          <div class="trio__cell">
+            <div class="trio__no">02</div>
+            <div class="trio__role">Тест</div>
+            <div class="trio__d">Тест-кейс на каждое правило, матрица трассируемости, баг-репорт с шагами.</div>
+          </div>
+          <div class="trio__cell">
+            <div class="trio__no">03</div>
+            <div class="trio__role">Аналитика</div>
+            <div class="trio__d">Мат-модель, сходимость на выборке, доверительный интервал.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec">
+        <h2 class="sec__t">Опыт работы <span>EXPERIENCE</span></h2>
+        <div class="job">
+          <div class="job__head">
+            <span class="job__title">ОАО «МЭТЗ им. В.И. Козлова» — инженер-конструктор</span>
+            <span class="job__when">6 месяцев</span>
+          </div>
+          <div class="job__sub">Минск · конструкторская документация</div>
+          <ul>
+            <li>Разрабатывал и корректировал чертежи, оформлял конструкторскую документацию.</li>
+            <li>Работал с комплектами документации: состав, версии, порядок изменений.</li>
+          </ul>
+        </div>
+        <div class="job">
+          <div class="job__head">
+            <span class="job__title">Строительный объект — подсобный рабочий</span>
+            <span class="job__when">3 месяца</span>
+          </div>
+          <div class="job__sub">Минск · действующий объект</div>
+          <ul>
+            <li>Подсобные работы: подготовка материалов, помощь бригаде, охрана труда.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="sec">
+        <h2 class="sec__t">Проекты <span>ARTIFACTS</span></h2>
+
+        <div class="job">
+          <div class="job__head">
+            <span class="job__title">Neon Carnival — слот 5×3</span>
+            <span class="job__when">2026</span>
+          </div>
+          <div class="job__sub">9 линий · Wild/Scatter · бонус с выбором павильона · GDD на 12 разделов</div>
+          <ul>
+            <li>Собственная слот-механика с полной документацией: состояния, таблица символов, пограничные случаи, открытые вопросы.</li>
+            <li>Живая демо-механика и лаборатория параметров бонуса; изменения применяются к игре сразу.</li>
+          </ul>
+        </div>
+
+        <div class="job">
+          <div class="job__head">
+            <span class="job__title">«Королевства Эридора» — настольный варгейм</span>
+            <span class="job__when">2026</span>
+          </div>
+          <div class="job__sub">4 фракции · пошаговая тактика · 15+ плейтест-сессий</div>
+          <ul>
+            <li>Баланс по темпу захвата: ни одна фракция не выигрывала больше чем на две клетки за раунд.</li>
+            <li>Одна правка параметров за сессию — чтобы вывод не врал.</li>
+          </ul>
+        </div>
+
+        <div class="job">
+          <div class="job__head">
+            <span class="job__title">Модель «Стол 07» — математика слота</span>
+            <span class="job__when">2026</span>
+          </div>
+          <div class="job__sub">Стрипы 40 позиций · 9 линий · аналитика + Монте-Карло на 2 000 000 спинов</div>
+          <ul>
+            <li>RTP 95,96% аналитически и 95,85% ±0,41 на симуляции — расхождение внутри доверительного интервала.</li>
+            <li>Фиксированный сид: протокол воспроизводим на любой машине.</li>
+          </ul>
+        </div>
+
+        <div class="job">
+          <div class="job__head">
+            <span class="job__title">Приёмка по SRS — кейс системного аналитика</span>
+            <span class="job__when">2026</span>
+          </div>
+          <div class="job__sub">Интервью → требования → SRS → приёмочные сценарии → протокол</div>
+          <ul>
+            <li>Блок-схема, sequence-диаграмма, Swagger, протокол приёмки.</li>
+          </ul>
+        </div>
+
+        <div class="job">
+          <div class="job__head">
+            <span class="job__title">SQL-дашборд отдела ИИ</span>
+            <span class="job__when">2026</span>
+          </div>
+          <div class="job__sub">11 эндпоинтов · Swagger · SQL-демо на 200 000 строк · 13 тестов API</div>
+          <ul>
+            <li>Оптимизация запросов индексами: ускорение ×8,6 и ×28,5.</li>
+          </ul>
+        </div>
+      </section>
+
+    </div>
+
+    <div class="col-side">
+
+      <section class="sec">
+        <h2 class="sec__t">Модель слота<span>RTP</span></h2>
+        <div class="model">
+          <div class="model__row"><span class="model__k">ПОЛЕ</span><span class="model__v">5 × 3</span></div>
+          <div class="model__row"><span class="model__k">ЛИНИЙ</span><span class="model__v">9</span></div>
+          <div class="model__row"><span class="model__k">СТРИП</span><span class="model__v">40 позиций</span></div>
+          <div class="model__row"><span class="model__k">СТАВКА</span><span class="model__v">9 (1/линия)</span></div>
+          <div class="model__row"><span class="model__k">СИД</span><span class="model__v">20260107</span></div>
+        </div>
+        <div class="nums">
+          <div class="num"><div class="num__v">95,96%</div><div class="num__l">RTP</div></div>
+          <div class="num"><div class="num__v">32,9%</div><div class="num__l">HIT</div></div>
+          <div class="num"><div class="num__v">2,96</div><div class="num__l">σ</div></div>
+        </div>
+        <p style="margin:0;font-size:6.8pt;line-height:1.4;color:#4a4a4a">
+          Аналитический расчёт и Монте-Карло дают одно число. Проверяется прямо в браузере на странице.
+        </p>
+      </section>
+
+      <section class="sec">
+        <h2 class="sec__t">Навыки<span>SKILLS</span></h2>
+
+        <div class="skill-g">
+          <div class="skill-g__t">Дизайн и документация</div>
+          <ul>
+            <li>GDD: механики, состояния, таблицы наград</li>
+            <li>Слот-механика: барабаны, paylines, Wild, Scatter, бонус</li>
+            <li>Баланс: TTK, темп захвата, кривые прогрессии</li>
+            <li>Playables: механика в 15 секундах</li>
+          </ul>
+        </div>
+
+        <div class="skill-g">
+          <div class="skill-g__t">Тестирование</div>
+          <ul>
+            <li>Тест-кейсы, чек-листы приёмки, трассируемость</li>
+            <li>Баг-репорт: шаги, ожидание, факт, окружение</li>
+            <li>JUnit 5: 9 сущностей, клиент-серверная ИС</li>
+            <li>Приёмка по SRS: сценарии и протокол</li>
+          </ul>
+        </div>
+
+        <div class="skill-g">
+          <div class="skill-g__t">Аналитика и код</div>
+          <ul>
+            <li>RTP, волатильность, hit frequency, доверительный интервал</li>
+            <li>Python: расчётные модели, Монте-Карло</li>
+            <li>SQL: выборки, индексы, оптимизация</li>
+            <li>C#, Java, TypeScript, HTML/CSS/JS</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="sec">
+        <h2 class="sec__t">Образование<span>EDU</span></h2>
+        <div class="edu__place">БГУИР · ФИТУ</div>
+        <div class="edu__prog">«Информационные системы и технологии в игровой индустрии»</div>
+        <div class="edu__meta">2023 — 2027 · инженер-программист, бакалавриат</div>
+        <p style="margin:1.4mm 0 0;font-size:6.8pt;line-height:1.4;color:#4a4a4a">
+          Курсовой проект: клиент-серверная ИС учёта парикмахерской — JavaFX + TCP + MySQL (JDBC), 9 сущностей, тесты JUnit 5.
+        </p>
+      </section>
+
+      <section class="sec">
+        <h2 class="sec__t">Языки<span>LANG</span></h2>
+        <div style="font-size:7.2pt;line-height:1.6;color:#2a2a2a">
+          Русский — родной<br>
+          Английский — B1, техническая документация
+        </div>
+      </section>
+
+      <section class="sec">
+        <h2 class="sec__t">Пробелы<span>NON-CONFORMANCE</span></h2>
+        <div class="gap">
+          <div class="gap__t">Названо прямо</div>
+          <div class="gap__item"><b>Нет коммерческого опыта в iGaming.</b> Первый тираж беру целиком — от брифа до разбора результатов.</div>
+          <div class="gap__item"><b>Английский B1, не свободный.</b> Документацию читаю без словаря; созвоны — с письменной фиксацией.</div>
+          <div class="gap__item"><b>Командная разработка учебная.</b> Прошу код-ревью с первого коммита.</div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <footer class="foot">
+    <div>
+      Интерактивная версия: kerarty.github.io/cv-ipplum<br>
+      Кукар Ярослав Михайлович · Минск · +375 44 783-84-89
+    </div>
+    <div class="foot__stamp">ДОПУЩЕН К СОБЕСЕДОВАНИЮ</div>
+  </footer>
+
+</div>
+</body>
+</html>

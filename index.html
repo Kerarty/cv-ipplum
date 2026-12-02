@@ -1596,9 +1596,13 @@ body {
   background: var(--line);
   border: 1px solid var(--line);
   margin-bottom: clamp(0.9rem, 2vw, 1.3rem);
-  /* Фиксированная высота: обе колонки соразмерны, обе прокручиваются внутри.
-     Иначе оглавление из 12 пунктов выше листа и они разъезжаются. */
-  height: clamp(360px, 46vh, 440px);
+  /* Высота по содержимому: 12 пунктов оглавления целиком видны, лист
+     растягивается до той же высоты grid-stretch'ем. Фиксированная высота
+     обрезала оглавление и выглядела как сломанная вёрстка.
+     min-height: 0 у колонок обязателен: grid-дети по умолчанию не сжимаются
+     ниже содержимого и вылезают за рамку, наезжая на блок под читалкой. */
+  grid-template-rows: auto;
+  align-items: stretch;
 }
 
 /* Оглавление */
@@ -1607,6 +1611,8 @@ body {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .gddview__asidehead {
@@ -1635,9 +1641,6 @@ body {
 .gddview__nav {
   display: flex;
   flex-direction: column;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--line-2) transparent;
   flex: 1;
   min-height: 0;
 }
@@ -1701,10 +1704,8 @@ body {
   flex-direction: column;
   justify-content: flex-start;
   min-width: 0;
+  min-height: 0;
   position: relative;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--paper-line-2) transparent;
 }
 
 .gddview__paper::before {
@@ -2462,13 +2463,32 @@ body {
   .contact__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
+@media (max-width: 1180px) {
+  /* Между 1180 и 1060 полное оглавление и «ДЕЛО» ещё помещаются, но шаг
+     ссылок надо ужать: иначе кнопка PDF уезжает за правый край. */
+  .top__inner { gap: 1rem; }
+  .top__link { padding-inline: 0.45rem; }
+}
+
+@media (max-width: 1060px) {
+  /* «ДЕЛО» держит 107px и при этой ширине выталкивает PDF за экран. */
+  .top__case { display: none; }
+}
+
+@media (max-width: 1000px) {
+  /* Роль переезжает в титул ниже: в шапке она держит 166px и мешает
+     оглавлению и PDF ужиться в одну строку. */
+  .top__role { display: none; }
+}
+
 @media (max-width: 900px) {
   /* Читалка и доска приёмки: одна колонка, без внутренней прокрутки */
   .gddview {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
     height: auto;
   }
-  .gddview__aside { border-bottom: 1px solid var(--line); }
+  .gddview__aside { border-bottom: 1px solid var(--line); overflow: visible; }
   .gddview__nav { max-height: none; overflow: visible; }
   .gddview__paper { overflow: visible; min-height: 0; }
   .qaboard { grid-template-columns: minmax(0, 1fr); }
